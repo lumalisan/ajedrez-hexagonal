@@ -13,24 +13,59 @@ import { Button } from './ui/button';
 
 const KEY = 'hexfortia:visit-preference:v1';
 type Choice = 'accepted' | 'declined';
+type Preference = { choice: Choice; expiresAt: number };
 
-function readChoice(): Choice | null {
+function threeMonthsFromNow() {
+  const date = new Date();
+  const day = date.getUTCDate();
+  // Clamp month-end dates, e.g. January 31 to April 30.
+  date.setUTCMonth(date.getUTCMonth() + 4, 0);
+  return date.setUTCDate(Math.min(day, date.getUTCDate()));
+}
+
+function readChoice(): Preference | null {
   try {
     const stored = localStorage.getItem(KEY);
-    return stored === 'accepted' || stored === 'declined' ? stored : null;
+    if (!stored) return null;
+    const { choice, expiresAt }: Partial<Preference> = JSON.parse(stored);
+    if (
+      (choice === 'accepted' || choice === 'declined') &&
+      typeof expiresAt === 'number' &&
+      Number.isFinite(expiresAt) &&
+      expiresAt > Date.now()
+    )
+      return { choice, expiresAt };
   } catch {
-    return null;
+    // Older choices have no timestamp and must be renewed.
   }
+  return null;
 }
 
 const VisitContext = createContext<{
-  choice: Choice | null;
+  preference: Preference | null;
   choose: (value: Choice) => void;
 } | null>(null);
 
 export function VisitProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabled] = useState<boolean | null>(() => (canMeasureVisits() ? null : false));
-  const [choice, setChoice] = useState(readChoice);
+  const [preference, setPreference] = useState(readChoice);
+  useEffect(() => {
+    if (!preference) return;
+    const { expiresAt } = preference;
+    let timer: number;
+    function checkExpiry() {
+      window.clearTimeout(timer);
+      const remaining = expiresAt - Date.now();
+      if (remaining <= 0) setPreference(readChoice());
+      else timer = window.setTimeout(checkExpiry, Math.min(remaining, 86_400_000));
+    }
+    checkExpiry();
+    document.addEventListener('visibilitychange', checkExpiry);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', checkExpiry);
+    };
+  }, [preference]);
   useEffect(() => {
     if (enabled !== null) return;
     const controller = new AbortController();
@@ -51,20 +86,21 @@ export function VisitProvider({ children }: { children: ReactNode }) {
   }, [enabled]);
 
   function choose(value: Choice) {
-    setChoice(value);
+    const next = { choice: value, expiresAt: threeMonthsFromNow() };
+    setPreference(next);
     if (value === 'declined') clearLocalVisit();
     try {
-      localStorage.setItem(KEY, value);
+      localStorage.setItem(KEY, JSON.stringify(next));
     } catch {
       // A choice still applies until the current page closes.
     }
   }
 
-  if (enabled === null && !choice) return <p role="status">Cargando Hexfortia…</p>;
+  if (enabled === null && !preference) return <p role="status">Cargando Hexfortia…</p>;
   return (
-    <VisitContext.Provider value={enabled ? { choice, choose } : null}>
+    <VisitContext.Provider value={enabled ? { preference, choose } : null}>
       {children}
-      {enabled && !choice && <VisitDialog choose={choose} />}
+      {enabled && !preference && <VisitDialog choose={choose} />}
     </VisitContext.Provider>
   );
 }
@@ -72,17 +108,19 @@ export function VisitProvider({ children }: { children: ReactNode }) {
 export function SiteVisitTracker() {
   const { account } = useAccount();
   const userId = account.user?.id ?? null;
-  const choice = useContext(VisitContext)?.choice;
+  const preference = useContext(VisitContext)?.preference;
   useEffect(() => {
-    if (choice === 'accepted') return trackSiteVisits(userId);
-  }, [choice, userId]);
+    if (preference?.choice === 'accepted') return trackSiteVisits(userId, preference.expiresAt);
+  }, [preference, userId]);
   return null;
 }
 
 function VisitDialog({ choose }: { choose: (value: Choice) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const acceptRef = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
     const dialog = ref.current!;
+    if (acceptRef.current) acceptRef.current.autofocus = true;
     dialog.showModal();
     return () => dialog.close();
   }, []);
@@ -106,7 +144,9 @@ function VisitDialog({ choose }: { choose: (value: Choice) => void }) {
         </p>
         <div className="grid grid-cols-2 gap-3">
           <Button onClick={() => choose('declined')}>Rechazar</Button>
-          <Button onClick={() => choose('accepted')}>Aceptar</Button>
+          <Button ref={acceptRef} onClick={() => choose('accepted')}>
+            Aceptar
+          </Button>
         </div>
       </div>
     </dialog>
@@ -116,13 +156,15 @@ function VisitDialog({ choose }: { choose: (value: Choice) => void }) {
 export function SiteVisitPreferences() {
   const visits = useContext(VisitContext);
   if (!visits) return null;
-  const { choice, choose } = visits;
+  const { preference, choose } = visits;
+  const choice = preference?.choice;
   return (
     <details>
       <summary>Medición de visitas</summary>
       <p className="mt-0 mb-2 text-muted">
         Si aceptas, Hexfortia guarda un identificador en este navegador para contar visitas. Cuando
-        inicias sesión, las visitas pueden asociarse a tu cuenta. El cambio se aplica de inmediato.
+        inicias sesión, las visitas pueden asociarse a tu cuenta. Tu elección se aplica de inmediato
+        y se recuerda durante tres meses.
       </p>
       <div className="mb-3 flex flex-wrap gap-2">
         <Button

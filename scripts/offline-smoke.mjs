@@ -94,10 +94,17 @@ try {
       if (route.request().method() === 'POST') posts++;
       return route.fulfill({ json: { enabled: true } });
     });
+    await visitPage.clock.setFixedTime(new Date('2027-01-31T12:00:00Z'));
     await visitPage.goto(origin);
     const prompt = visitPage.getByRole('dialog', { name: 'Tu privacidad nos importa' });
     await prompt.waitFor();
     assert(await prompt.evaluate((element) => element.matches(':modal')), 'Consent must be modal.');
+    assert(
+      await prompt
+        .getByRole('button', { name: 'Aceptar' })
+        .evaluate((button) => button.matches(':focus-visible')),
+      'Aceptar must have visible focus when the consent dialog opens.',
+    );
     if (process.env.UI_SCREENSHOT)
       await visitPage.screenshot({
         path: process.env.UI_SCREENSHOT + '-privacy-' + width + '.png',
@@ -126,6 +133,11 @@ try {
       'Settings must show the saved decision.',
     );
     assert(posts === (decision === 'Aceptar' ? 1 : 0), 'Respect the saved visit preference.');
+    const previousPosts = posts;
+    await visitPage.clock.setFixedTime(new Date('2027-04-30T12:00:00Z'));
+    await visitPage.reload({ waitUntil: 'networkidle' });
+    await prompt.waitFor();
+    assert(posts === previousPosts, 'Expired consent must not send another visit.');
     await visitPage.close();
   }
   const context = await browser.newContext({

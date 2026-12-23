@@ -31,12 +31,12 @@ function saveVisit(visit: Visit) {
   }
 }
 
-export function trackSiteVisits(userId: string | null) {
+export function trackSiteVisits(userId: string | null, expiresAt: number) {
   const controller = new AbortController();
   let sending = false;
   let nextActivity = 0;
   async function touch() {
-    if (document.visibilityState !== 'visible' || sending) return;
+    if (document.visibilityState !== 'visible' || sending || Date.now() >= expiresAt) return;
     const previous = readVisit();
     const now = Date.now();
     const newSession =
@@ -58,6 +58,7 @@ export function trackSiteVisits(userId: string | null) {
       const sdk = userId ? await browserSupabase() : null;
       const session = (await sdk?.auth.getSession())?.data.session;
       if (userId && session?.user.id !== userId) return;
+      if (Date.now() >= expiresAt) return;
       const response = await fetch('/api/visit', {
         method: 'POST',
         headers: {
