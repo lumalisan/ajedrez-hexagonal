@@ -1,4 +1,5 @@
 import { DialogClose } from '../components/dialog-close';
+import { SiteVisitPreferences } from '../components/site-visit-preferences';
 import { Button } from '../components/ui/button';
 import { Checkbox } from '../components/ui/checkbox';
 import { Field, FieldControl, FieldLabel } from '../components/ui/field';
@@ -407,6 +408,7 @@ function SettingsDialog() {
           }}
         />
       </div>
+      <SiteVisitPreferences />
       <div className="dialog-actions">
         <Button data-cancel-preferences onClick={commands.closeDialog}>
           Cancelar

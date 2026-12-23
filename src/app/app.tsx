@@ -15,6 +15,7 @@ import { AchievementNotification } from './components/achievement-notification';
 import { createAccountController } from '../account-controller';
 import { AccountContext, useAccount } from './account-context';
 import { AccountDialog, AccountStatus } from './components/account-access';
+import { VisitProvider } from './components/site-visit-preferences';
 
 const GameDialogs = lazy(() =>
   import('./dialogs/game-dialogs').then((module) => ({ default: module.GameDialogs })),
@@ -29,20 +30,22 @@ export function App() {
   useEffect(() => accountController.start(), [accountController]);
   return (
     <AccountContext.Provider value={accountController}>
-      {account.ready ? (
-        <PlayerApplication key={account.generation} />
-      ) : (
-        <main className="grid min-h-dvh place-content-center gap-5 bg-canvas p-6 text-ink">
-          <h1 className="font-heading">Hexfortia</h1>
-          <p role="status">
-            {account.sync === 'offline'
-              ? 'No se pudo recuperar tu progreso.'
-              : 'Recuperando tu progreso…'}
-          </p>
-          {account.sync === 'offline' && <AccountStatus />}
-        </main>
-      )}
-      <AccountDialog />
+      <VisitProvider>
+        {account.ready ? (
+          <PlayerApplication key={account.generation} />
+        ) : (
+          <main className="grid min-h-dvh place-content-center gap-5 bg-canvas p-6 text-ink">
+            <h1 className="font-heading">Hexfortia</h1>
+            <p role="status">
+              {account.sync === 'offline'
+                ? 'No se pudo recuperar tu progreso.'
+                : 'Recuperando tu progreso…'}
+            </p>
+            {account.sync === 'offline' && <AccountStatus />}
+          </main>
+        )}
+        <AccountDialog />
+      </VisitProvider>
     </AccountContext.Provider>
   );
 }

@@ -80,6 +80,54 @@ try {
   });
 
   browser = await chromium.launch({ executablePath, headless: true });
+  for (const [decision, width, height] of [
+    ['Aceptar', 1440, 900],
+    ['Rechazar', 390, 844],
+  ]) {
+    const visitPage = await browser.newPage({
+      viewport: { width, height },
+      serviceWorkers: 'block',
+    });
+    visitPage.setDefaultTimeout(8000);
+    let posts = 0;
+    await visitPage.route('**/api/visit', (route) => {
+      if (route.request().method() === 'POST') posts++;
+      return route.fulfill({ json: { enabled: true } });
+    });
+    await visitPage.goto(origin);
+    const prompt = visitPage.getByRole('dialog', { name: 'Tu privacidad nos importa' });
+    await prompt.waitFor();
+    assert(await prompt.evaluate((element) => element.matches(':modal')), 'Consent must be modal.');
+    if (process.env.UI_SCREENSHOT)
+      await visitPage.screenshot({
+        path: process.env.UI_SCREENSHOT + '-privacy-' + width + '.png',
+      });
+    await visitPage.keyboard.press('Escape');
+    await visitPage.mouse.click(5, 5);
+    assert(await prompt.isVisible(), 'Only a decision should dismiss consent.');
+    assert(posts === 0, 'No tracking before consent.');
+    const sent =
+      decision === 'Aceptar' &&
+      visitPage.waitForResponse(
+        (response) =>
+          response.url().endsWith('/api/visit') && response.request().method() === 'POST',
+      );
+    await prompt.getByRole('button', { name: decision }).click();
+    if (sent) await sent;
+    await prompt.waitFor({ state: 'hidden' });
+    await visitPage.reload({ waitUntil: 'networkidle' });
+    await visitPage.locator('#home-settings-button').click();
+    assert(await prompt.isHidden(), 'The decision must survive reload.');
+    await visitPage.getByText('Medición de visitas', { exact: true }).click();
+    assert(
+      await visitPage
+        .getByRole('button', { name: decision, exact: true, pressed: true })
+        .isVisible(),
+      'Settings must show the saved decision.',
+    );
+    assert(posts === (decision === 'Aceptar' ? 1 : 0), 'Respect the saved visit preference.');
+    await visitPage.close();
+  }
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     reducedMotion: 'reduce',

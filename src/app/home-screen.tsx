@@ -10,7 +10,7 @@ import { useAccount } from './account-context';
 import { Button } from './components/ui/button';
 import { Input } from './components/ui/input';
 import { OnlineAccountNotice } from './components/account-access';
-import { SiteVisitPreferences } from './components/site-visit-preferences';
+import { SiteVisitTracker } from './components/site-visit-preferences';
 
 function readMenuSummary() {
   return {
@@ -241,7 +241,7 @@ export function HomeScreen() {
           <span>El origen de Hexfortia</span>
         </button>
         <HomeIdentity />
-        <SiteVisitPreferences />
+        <SiteVisitTracker />
       </aside>
       <div className="home-utility-actions" aria-label="Accesos rápidos">
         <Button
