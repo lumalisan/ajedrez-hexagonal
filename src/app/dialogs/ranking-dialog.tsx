@@ -88,7 +88,7 @@ export function RankingDialog() {
                 type="button"
                 aria-current={mode === item.id ? 'page' : undefined}
                 onClick={() => {
-                  commands.loadRanking({ mode: item.id, period: 'month', page: 0 });
+                  commands.loadRanking({ mode: item.id, period: 'all', page: 0 });
                 }}
               >
                 {t(item.label)}
@@ -122,11 +122,11 @@ export function RankingDialog() {
             className="achievements-toolbar flex flex-wrap gap-1"
             aria-label={t('Periodo de clasificación')}
           >
-            <TabsTrigger value="month" variant="plain">
-              {t('Mensual')}
-            </TabsTrigger>
             <TabsTrigger value="all" variant="plain">
               {t('Histórica')}
+            </TabsTrigger>
+            <TabsTrigger value="month" variant="plain">
+              {t('Mensual')}
             </TabsTrigger>
           </TabsList>
           <TabsContent key={period} value={period} className="achievements-list ranking-content">

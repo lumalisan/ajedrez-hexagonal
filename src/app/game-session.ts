@@ -139,7 +139,7 @@ export function createGameSession(
   let onlineState: OnlineState = { status: 'idle' };
   let ranking: GameSnapshot['ranking'] = {
     shared: false,
-    query: { mode: 'online', period: 'month', page: 0 },
+    query: { mode: 'online', period: 'all', page: 0 },
     data: null,
     busy: false,
     error: null,
@@ -400,7 +400,8 @@ export function createGameSession(
     returnToOutcome = fromOutcome;
     currentDialog = dialog;
     dialogError = null;
-    if (dialog.kind === 'ranking') loadRanking();
+    if (dialog.kind === 'ranking')
+      loadRanking({ mode: ranking.query.mode, period: 'all', page: 0 });
     else rankingAbort?.abort();
     render();
   }

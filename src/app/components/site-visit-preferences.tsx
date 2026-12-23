@@ -42,10 +42,7 @@ function readChoice(): Preference | null {
   return null;
 }
 
-const VisitContext = createContext<{
-  preference: Preference | null;
-  choose: (value: Choice) => void;
-} | null>(null);
+const VisitContext = createContext<Preference | null>(null);
 
 export function VisitProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabled] = useState<boolean | null>(() => (canMeasureVisits() ? null : false));
@@ -99,7 +96,7 @@ export function VisitProvider({ children }: { children: ReactNode }) {
 
   if (enabled === null && !preference) return <p role="status">{t('Cargando Hexfortia…')}</p>;
   return (
-    <VisitContext.Provider value={enabled ? { preference, choose } : null}>
+    <VisitContext.Provider value={enabled ? preference : null}>
       {children}
       {enabled && !preference && <VisitDialog choose={choose} />}
     </VisitContext.Provider>
@@ -109,7 +106,7 @@ export function VisitProvider({ children }: { children: ReactNode }) {
 export function SiteVisitTracker() {
   const { account } = useAccount();
   const userId = account.user?.id ?? null;
-  const preference = useContext(VisitContext)?.preference;
+  const preference = useContext(VisitContext);
   useEffect(() => {
     if (preference?.choice === 'accepted') return trackSiteVisits(userId, preference.expiresAt);
   }, [preference, userId]);
@@ -151,38 +148,5 @@ function VisitDialog({ choose }: { choose: (value: Choice) => void }) {
         </div>
       </div>
     </dialog>
-  );
-}
-
-export function SiteVisitPreferences() {
-  const visits = useContext(VisitContext);
-  if (!visits) return null;
-  const { preference, choose } = visits;
-  const choice = preference?.choice;
-  return (
-    <details>
-      <summary>{t('Medición de visitas')}</summary>
-      <p className="mt-0 mb-2 text-muted">
-        {t(
-          'Si aceptas, Hexfortia guarda un identificador en este navegador para contar visitas. Cuando inicias sesión, las visitas pueden asociarse a tu cuenta. Tu elección se aplica de inmediato y se recuerda durante tres meses.',
-        )}
-      </p>
-      <div className="mb-3 flex flex-wrap gap-2">
-        <Button
-          size="compact"
-          aria-pressed={choice === 'accepted'}
-          onClick={() => choose('accepted')}
-        >
-          {t('Aceptar')}
-        </Button>
-        <Button
-          size="compact"
-          aria-pressed={choice === 'declined'}
-          onClick={() => choose('declined')}
-        >
-          {t('Rechazar')}
-        </Button>
-      </div>
-    </details>
   );
 }

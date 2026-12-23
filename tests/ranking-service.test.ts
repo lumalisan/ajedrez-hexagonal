@@ -214,6 +214,8 @@ describe('clasificación compartida', () => {
     expect((await service.ownProfile(loser)).positions).toEqual(publicProfile.positions);
     expect(JSON.stringify(publicProfile)).not.toContain('fake');
     const match = repository.matches.get(state.matchId)!;
+    // Legacy records use updatedAt, which the game engine writes with the system clock.
+    match.record.updatedAt = new Date(clock).toISOString();
     delete match.rankingResult;
     expect((await service.list(query)).entries.map(({ wins, losses }) => [wins, losses])).toEqual([
       [1, 0],

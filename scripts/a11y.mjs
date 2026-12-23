@@ -89,13 +89,13 @@ try {
 
       await page.locator('[data-home-action="ranking"]').click();
       await page.getByRole('heading', { name: 'Clasificación', exact: true }).waitFor();
-      await audit('ranking / online monthly default');
-      await page.getByRole('tab', { name: 'Histórica', exact: true }).click();
-      await audit('ranking / online historical');
+      await audit('ranking / online historical default');
+      await page.getByRole('tab', { name: 'Mensual', exact: true }).click();
+      await audit('ranking / online monthly');
       await page.getByRole('button', { name: 'Vs. Hexfortia', exact: true }).click();
-      await audit('ranking / machine monthly');
-      await page.getByRole('tab', { name: 'Histórica', exact: true }).click();
       await audit('ranking / machine historical');
+      await page.getByRole('tab', { name: 'Mensual', exact: true }).click();
+      await audit('ranking / machine monthly');
       await page.keyboard.press('Escape');
       await page.locator('#game-dialog').waitFor({ state: 'hidden' });
 

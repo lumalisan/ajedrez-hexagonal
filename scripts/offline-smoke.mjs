@@ -126,12 +126,10 @@ try {
     await visitPage.reload({ waitUntil: 'networkidle' });
     await visitPage.locator('#home-settings-button').click();
     assert(await prompt.isHidden(), 'The decision must survive reload.');
-    await visitPage.getByText('Medición de visitas', { exact: true }).click();
+    await visitPage.locator('[data-cancel-preferences]').waitFor();
     assert(
-      await visitPage
-        .getByRole('button', { name: decision, exact: true, pressed: true })
-        .isVisible(),
-      'Settings must show the saved decision.',
+      (await visitPage.getByText('Medición de visitas', { exact: true }).count()) === 0,
+      'Settings must not contain visit preferences.',
     );
     assert(posts === (decision === 'Aceptar' ? 1 : 0), 'Respect the saved visit preference.');
     const previousPosts = posts;

@@ -238,12 +238,16 @@ try {
       if (process.env.UI_SCREENSHOT)
         await page.screenshot({ path: process.env.UI_SCREENSHOT + '-home-' + mode + '.png' });
       await page.locator('[data-home-action="ranking"]').click();
-      await page.getByRole('tab', { name: 'Mensual', exact: true }).waitFor();
+      await page.getByRole('tab', { name: 'Histórica', exact: true }).waitFor();
+      assert(
+        (await page.locator('.ranking-periods [role="tab"]').first().textContent()) === 'Histórica',
+        'Historical must be the first tab.',
+      );
       assert(
         (await page
-          .getByRole('tab', { name: 'Mensual', exact: true })
+          .getByRole('tab', { name: 'Histórica', exact: true })
           .getAttribute('aria-selected')) === 'true',
-        'Monthly must be the default ranking tab.',
+        'Historical must be the default ranking tab.',
       );
       assert(
         (await page
@@ -273,14 +277,14 @@ try {
           false,
         'Guest ranking has no shared pagination.',
       );
-      await page.getByRole('tab', { name: 'Histórica', exact: true }).click();
+      await page.getByRole('tab', { name: 'Mensual', exact: true }).click();
       await page.getByRole('button', { name: 'Vs. Hexfortia', exact: true }).click();
       await page.locator('.ranking-table tbody tr').first().waitFor();
       assert(
         (await page
-          .getByRole('tab', { name: 'Mensual', exact: true })
+          .getByRole('tab', { name: 'Histórica', exact: true })
           .getAttribute('aria-selected')) === 'true',
-        'Switching ranking mode must show the monthly tab first.',
+        'Switching ranking mode must show the historical tab first.',
       );
       assert(
         await page.locator('.ranking-table').isVisible(),
