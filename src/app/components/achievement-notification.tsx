@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useLayoutEffect, useRef } from 'react';
 import { ACHIEVEMENTS } from '../../achievements';
 import { PROGRESSION_ACHIEVEMENTS } from '../../progression';
@@ -47,9 +48,9 @@ export function AchievementNotification() {
         >
           <AchievementIcon icon={achievement.icon} />
           <div className="achievement-notification-copy">
-            <span className="sr-only">Logro desbloqueado: </span>
-            <strong>{achievement.title}</strong>
-            <p>{achievement.description}</p>
+            <span className="sr-only">{t('Logro desbloqueado:')} </span>
+            <strong>{t(achievement.title)}</strong>
+            <p>{t(achievement.description)}</p>
           </div>
         </div>
       )}

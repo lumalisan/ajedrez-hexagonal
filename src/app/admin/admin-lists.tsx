@@ -1,3 +1,4 @@
+import { playerName, gameText, t } from '../../i18n';
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import type {
   AdminMatch,
@@ -84,13 +85,13 @@ export function AdminUsers({
     <>
       {deleted && (
         <p className="admin-success" role="status">
-          Se ha eliminado la cuenta de {deleted}.
+          {t('Se ha eliminado la cuenta de')} {deleted}.
         </p>
       )}
       <div
         className="admin-table-scroll"
         role="region"
-        aria-label="Usuarios registrados"
+        aria-label={t('Usuarios registrados')}
         tabIndex={0}
       >
         <table className="admin-table admin-users">
@@ -119,7 +120,7 @@ export function AdminUsers({
                       setPage(0);
                     }}
                   >
-                    {label}
+                    {t(label)}
                     <span aria-hidden="true">
                       {sort.key === key ? (sort.direction === 'asc' ? '↑' : '↓') : '↕'}
                     </span>
@@ -151,7 +152,9 @@ export function AdminUsers({
         </table>
       </div>
       {!data && <AdminDataState error={error} reload={reload} />}
-      {data && !data.entries.length && <AdminEmpty>No hay usuarios en esta página.</AdminEmpty>}
+      {data && !data.entries.length && (
+        <AdminEmpty>{t('No hay usuarios en esta página.')}</AdminEmpty>
+      )}
       <AdminPagination page={page} hasMore={Boolean(data?.hasMore)} onPage={setPage} />
       {user && (
         <UserProfile
@@ -190,7 +193,7 @@ function UserProfile({
     onAuthFailure,
   );
   return (
-    <AdminDialog title={'Perfil de ' + user.name} close={close} className="admin-profile-dialog">
+    <AdminDialog title={t('Perfil de ') + user.name} close={close} className="admin-profile-dialog">
       {data ? (
         <ProfileView
           data={data}
@@ -204,7 +207,7 @@ function UserProfile({
         <div className="admin-dialog-body">
           <div className="admin-dialog-heading">
             <h2>{user.name}</h2>
-            <Button onClick={close}>Cerrar</Button>
+            <Button onClick={close}>{t('Cerrar')}</Button>
           </div>
           <AdminDataState error={error} reload={reload} />
           {error && (
@@ -236,7 +239,7 @@ function DeleteAccount({
       onDeleted();
     } catch (cause) {
       onAuthFailure(cause);
-      setError(cause instanceof Error ? cause.message : 'No se pudo eliminar la cuenta.');
+      setError(cause instanceof Error ? cause.message : t('No se pudo eliminar la cuenta.'));
       setDeleting(false);
     }
   }
@@ -245,15 +248,18 @@ function DeleteAccount({
       {confirm ? (
         <>
           <p>
-            <strong>Eliminar la cuenta de {user.name}</strong>
+            <strong>
+              {t('Eliminar la cuenta de')} {user.name}
+            </strong>
           </p>
           <p>
-            Se eliminarán el acceso, el progreso y sus guardados en la nube. Si hay una partida en
-            curso, se cerrará por abandono. Esta acción es definitiva.
+            {t(
+              'Se eliminarán el acceso, el progreso y sus guardados en la nube. Si hay una partida en curso, se cerrará por abandono. Esta acción es definitiva.',
+            )}
           </p>
           {error && (
             <p className="admin-error" role="alert">
-              {error}
+              {gameText(error)}
             </p>
           )}
           <div>
@@ -264,16 +270,16 @@ function DeleteAccount({
                 setError(undefined);
               }}
             >
-              Cancelar
+              {t('Cancelar')}
             </Button>
             <Button variant="danger" loading={deleting} onClick={() => void remove()}>
-              Eliminar definitivamente
+              {t('Eliminar definitivamente')}
             </Button>
           </div>
         </>
       ) : (
         <Button variant="ghost" className="admin-delete-trigger" onClick={() => setConfirm(true)}>
-          Eliminar cuenta
+          {t('Eliminar cuenta')}
         </Button>
       )}
     </div>
@@ -290,7 +296,7 @@ export function AdminHistory({ onAuthFailure }: { onAuthFailure: AuthFailure }) 
   return (
     <>
       <p className="admin-description">
-        Partidas en línea y partidas locales sincronizadas con una cuenta.
+        {t('Partidas en línea y partidas locales sincronizadas con una cuenta.')}
       </p>
       {data ? (
         <>
@@ -302,38 +308,40 @@ export function AdminHistory({ onAuthFailure }: { onAuthFailure: AuthFailure }) 
                     <time dateTime={entry.completedAt}>
                       {adminDate.format(new Date(entry.completedAt))}
                     </time>
-                    <span>{matchModes[entry.mode]}</span>
+                    <span>{t(matchModes[entry.mode])}</span>
                   </div>
                   <div className="admin-history-detail">
-                    <strong>{entry.participants.join(' vs. ')}</strong>
+                    <strong>{entry.participants.map(playerName).join(' vs. ')}</strong>
                     <span>
-                      {outcomeText(
-                        entry.outcome,
-                        entry.outcome.type === 'win'
-                          ? entry.participants[entry.outcome.winner]
-                          : undefined,
+                      {gameText(
+                        outcomeText(
+                          entry.outcome,
+                          entry.outcome.type === 'win'
+                            ? entry.participants[entry.outcome.winner]
+                            : undefined,
+                        ),
                       )}
                       {' · '}
-                      {adminNumber.format(entry.plies)} órdenes ·{' '}
+                      {adminNumber.format(entry.plies)} {t('órdenes ·')}{' '}
                       {formatDuration(entry.durationSeconds)}
                     </span>
                   </div>
                   {entry.replayAvailable ? (
                     <Button
                       onClick={() => setMatch(entry)}
-                      aria-label={`Ver repetición de ${entry.participants.join(' contra ')}`}
+                      aria-label={t`Ver repetición de ${entry.participants.map(playerName).join(t(' contra '))}`}
                       className="admin-history-replay"
                     >
-                      Ver repetición
+                      {t('Ver repetición')}
                     </Button>
                   ) : (
-                    <span className="admin-muted">Solo resumen</span>
+                    <span className="admin-muted">{t('Solo resumen')}</span>
                   )}
                 </li>
               ))}
             </ul>
           ) : (
-            <AdminEmpty>No hay partidas finalizadas en esta página.</AdminEmpty>
+            <AdminEmpty>{t('No hay partidas finalizadas en esta página.')}</AdminEmpty>
           )}
         </>
       ) : (
@@ -371,14 +379,14 @@ function MatchReplay({
     onAuthFailure,
   );
   return (
-    <AdminDialog title="Repetición de la partida" close={close}>
+    <AdminDialog title={t('Repetición de la partida')} close={close}>
       <div className="admin-dialog-body">
         <div className="admin-dialog-heading">
-          <h2>{match.participants.join(' vs. ')}</h2>
-          <Button onClick={close}>Cerrar</Button>
+          <h2>{match.participants.map(playerName).join(' vs. ')}</h2>
+          <Button onClick={close}>{t('Cerrar')}</Button>
         </div>
         {data ? (
-          <Suspense fallback={<p role="status">Preparando el tablero…</p>}>
+          <Suspense fallback={<p role="status">{t('Preparando el tablero…')}</p>}>
             <ReplayBoard record={data.record} />
           </Suspense>
         ) : (

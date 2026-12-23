@@ -85,6 +85,7 @@ try {
     ['Rechazar', 390, 844],
   ]) {
     const visitPage = await browser.newPage({
+      locale: 'es-ES',
       viewport: { width, height },
       serviceWorkers: 'block',
     });
@@ -141,6 +142,7 @@ try {
     await visitPage.close();
   }
   const context = await browser.newContext({
+    locale: 'es-ES',
     viewport: { width: 1440, height: 900 },
     reducedMotion: 'reduce',
     serviceWorkers: 'allow',
@@ -246,6 +248,15 @@ try {
   );
   await page.locator('[data-home-action="new"]').waitFor({ state: 'visible' });
   assert(await page.evaluate(() => !navigator.onLine), 'The browser must remain offline.');
+  await chooseSelectOption(page, 'Idioma', 'English');
+  await page
+    .locator('html[lang="en"] [data-home-action="new"]')
+    .getByText('New match', { exact: true })
+    .waitFor();
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.locator('html[lang="en"] #home-screen').waitFor();
+  await chooseSelectOption(page, 'Language', 'Español');
+  await page.locator('html[lang="es"] #home-screen').waitFor();
   const brandAssets = await page.evaluate(async () => {
     const manifest = await fetch('/manifest.webmanifest').then((response) => response.json());
     return [

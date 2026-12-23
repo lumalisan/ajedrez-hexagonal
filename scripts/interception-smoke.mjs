@@ -67,6 +67,7 @@ try {
     ]) {
       const mobile = viewport.width < 900;
       const context = await browser.newContext({
+        locale: 'es-ES',
         viewport,
         isMobile: mobile,
         hasTouch: mobile,

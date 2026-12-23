@@ -1,9 +1,10 @@
+import { locale, t } from '../../i18n';
 import { useEffect, useState } from 'react';
 import { adminRequest } from './admin-client';
 
 export type AuthFailure = (cause: unknown) => void;
-export const adminNumber = new Intl.NumberFormat('es-ES');
-export const adminDate = new Intl.DateTimeFormat('es-ES', {
+export const adminNumber = new Intl.NumberFormat(locale());
+export const adminDate = new Intl.DateTimeFormat(locale(), {
   dateStyle: 'medium',
   timeStyle: 'short',
   timeZone: 'Europe/Madrid',
@@ -24,7 +25,7 @@ export function useAdminData<T>(query: string, onAuthFailure: AuthFailure) {
         onAuthFailure(cause);
         setResult({
           key,
-          error: cause instanceof Error ? cause.message : 'No se pudieron cargar los datos.',
+          error: cause instanceof Error ? cause.message : t('No se pudieron cargar los datos.'),
         });
       },
     );

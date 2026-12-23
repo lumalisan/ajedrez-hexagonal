@@ -44,7 +44,7 @@ const runtimeErrors = [];
 // Make opening draws reproducible; both winners are covered by session regressions.
 const createSmokePage = browser.newPage.bind(browser);
 browser.newPage = async (options) => {
-  const page = await createSmokePage(options);
+  const page = await createSmokePage({ locale: 'es-ES', ...options });
   await installRankingFixture(page);
   await page.addInitScript(() => {
     const original = crypto.getRandomValues.bind(crypto);
@@ -58,6 +58,43 @@ browser.newPage = async (options) => {
 };
 
 try {
+  const english = await browser.newPage({
+    locale: 'en-GB',
+    viewport: { width: 390, height: 844 },
+    reducedMotion: 'reduce',
+  });
+  watchErrors(english, runtimeErrors);
+  await english.goto('http://127.0.0.1:4174', { waitUntil: 'networkidle' });
+  await english.locator('html[lang="en"] #home-screen').waitFor();
+  const homeIdentity = await english.locator('.home-profile-copy strong').textContent();
+  const canvas = await english.locator('#game-canvas').elementHandle();
+  await chooseSelectOption(english, 'Language', 'Español');
+  await english
+    .locator('html[lang="es"] [data-home-action="new"]')
+    .getByText('Nueva partida', { exact: true })
+    .waitFor();
+  await chooseSelectOption(english, 'Idioma', 'English');
+  assert(
+    await canvas.evaluate((element) => element.isConnected),
+    'Switching languages must preserve the board.',
+  );
+  assert(
+    (await english.locator('.home-profile-copy strong').textContent()) === homeIdentity,
+    'Language changes must preserve player identity.',
+  );
+  await english.locator('[data-home-action="rules"]').click();
+  await english.getByRole('tab', { name: 'Raider', exact: true }).click();
+  await english
+    .locator('#rules-article')
+    .getByText(/The Raider can move/)
+    .waitFor();
+  await english.getByRole('button', { name: 'Close rules' }).click();
+  await english.locator('[data-home-action="tutorial"]').click();
+  await english.getByRole('heading', { name: 'Welcome!' }).waitFor();
+  await english.getByRole('button', { name: 'Next', exact: true }).click();
+  await english.getByText('This is the Fortress.', { exact: true }).waitFor();
+  await english.close();
+
   for (const { layout, mode, viewport } of [
     { layout: '3', mode: 'local', viewport: { width: 1440, height: 900 } },
     { layout: '3', mode: 'machine', viewport: { width: 390, height: 844 } },
@@ -2126,8 +2163,11 @@ try {
       replayControlSizes.every(({ width, height }) => width >= 44 && height >= 44),
     `Replay controls below 44px: ${JSON.stringify(replayControlSizes)}`,
   );
-  assert(
-    await compactLandscape.locator('.replay-dock').evaluate((dock) => {
+  // Allow the resize handler to reposition the floating window after rotation.
+  await compactLandscape.waitForFunction(
+    () => {
+      const dock = document.querySelector('.replay-dock');
+      if (!dock) return false;
       const rect = dock.getBoundingClientRect();
       return (
         rect.top >= 0 &&
@@ -2135,8 +2175,9 @@ try {
         rect.right <= window.innerWidth &&
         rect.bottom <= window.innerHeight
       );
-    }),
-    'Compact landscape replay dock must remain inside the viewport.',
+    },
+    undefined,
+    { timeout: 3000 },
   );
   await compactLandscape.locator('[data-replay-close]').click();
   await compactLandscape.waitForFunction(() => document.activeElement?.id === 'replay-button');

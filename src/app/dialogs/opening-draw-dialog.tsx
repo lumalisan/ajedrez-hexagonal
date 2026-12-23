@@ -1,3 +1,4 @@
+import { playerName, t } from '../../i18n';
 import { useEffect, useState } from 'react';
 import type { Player } from '../../types';
 import { participantColor, participantName } from '../../factions';
@@ -21,8 +22,8 @@ export function OpeningDrawDialog({ player }: { player: Player }) {
   const revealed = opening ? online.openingRevealed : animationFinished;
   const participant = snapshot.matchConfig?.participants[player];
   return (
-    <section className="opening-draw" aria-label="Sorteo del primer turno">
-      <h2>Sorteo del primer turno</h2>
+    <section className="opening-draw" aria-label={t('Sorteo del primer turno')}>
+      <h2>{t('Sorteo del primer turno')}</h2>
       <div
         className="opening-coin"
         data-revealed={revealed}
@@ -34,22 +35,22 @@ export function OpeningDrawDialog({ player }: { player: Player }) {
       <div role="status" aria-live="polite" aria-atomic="true">
         {revealed ? (
           <>
-            <p>Juega el primer turno</p>
-            <strong>{participantName(participant)}</strong>
+            <p>{t('Juega el primer turno')}</p>
+            <strong>{playerName(participantName(participant))}</strong>
           </>
         ) : (
-          <p>Sorteando…</p>
+          <p>{t('Sorteando…')}</p>
         )}
       </div>
       {opening && revealed && (
         <>
           <p className="text-sm text-muted">
             {ready
-              ? 'Esperando al rival.'
-              : 'La partida empieza cuando ambos confirméis o se agote el tiempo.'}
+              ? t('Esperando al rival.')
+              : t('La partida empieza cuando ambos confirméis o se agote el tiempo.')}
           </p>
           <p role="timer" aria-live="off" className="text-sm tabular-nums">
-            Tiempo restante · {online.secondsRemaining} s
+            {t('Tiempo restante ·')} {online.secondsRemaining} s
           </p>
         </>
       )}
@@ -60,7 +61,7 @@ export function OpeningDrawDialog({ player }: { player: Player }) {
         loading={opening != null && online.busy}
         onClick={commands.finishOpeningDraw}
       >
-        Comenzar partida
+        {t('Comenzar partida')}
       </Button>
     </section>
   );

@@ -1,3 +1,4 @@
+import { gameText, t } from '../../i18n';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useAccount } from '../account-context';
 import { Button } from './ui/button';
@@ -31,7 +32,7 @@ export function OnlineAccountNotice() {
         <rect x="5" y="10" width="14" height="11" rx="2" />
         <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" strokeLinecap="round" />
       </svg>
-      Requiere cuenta · Inicia sesión o regístrate
+      {t('Requiere cuenta · Inicia sesión o regístrate')}
     </small>
   );
 }
@@ -58,38 +59,38 @@ export function AccountStatus({
               <span className="break-all text-muted">{account.user.email}</span>
               <span role="status">
                 {account.sync === 'saved'
-                  ? 'Progreso guardado en la nube'
+                  ? t('Progreso guardado en la nube')
                   : account.sync === 'saving'
-                    ? 'Guardando en la nube…'
+                    ? t('Guardando en la nube…')
                     : account.sync === 'pending'
-                      ? 'Cambios pendientes de guardar'
+                      ? t('Cambios pendientes de guardar')
                       : account.sync === 'conflict'
-                        ? 'Hay dos versiones de tu progreso'
-                        : 'Guardado en la nube sin conexión'}
+                        ? t('Hay dos versiones de tu progreso')
+                        : t('Guardado en la nube sin conexión')}
               </span>
               {account.syncError && (
                 <p className="m-0 text-danger" role="alert">
-                  {account.syncError}
+                  {gameText(account.syncError)}
                 </p>
               )}
               {account.error && (
                 <p className="m-0 text-danger" role="alert">
-                  {account.error}
+                  {gameText(account.error)}
                 </p>
               )}
               {account.sync === 'conflict' ? (
                 <div className="flex flex-wrap gap-2">
                   <Button size="compact" onClick={() => void controller.resolveConflict('cloud')}>
-                    Conservar la nube
+                    {t('Conservar la nube')}
                   </Button>
                   <Button size="compact" onClick={() => void controller.resolveConflict('device')}>
-                    Conservar este dispositivo
+                    {t('Conservar este dispositivo')}
                   </Button>
                 </div>
               ) : (
                 account.sync === 'offline' && (
                   <Button size="compact" onClick={controller.retry}>
-                    Reintentar guardado
+                    {t('Reintentar guardado')}
                   </Button>
                 )
               )}
@@ -97,16 +98,20 @@ export function AccountStatus({
           )}
           <div className="flex flex-wrap gap-2">
             <Button size="compact" loading={account.busy} onClick={() => void controller.signOut()}>
-              Cerrar sesión
+              {t('Cerrar sesión')}
             </Button>
             <Button size="compact" disabled={account.busy} onClick={() => setConfirmDelete(true)}>
-              <span className="text-danger">Eliminar cuenta</span>
+              <span className="text-danger">{t('Eliminar cuenta')}</span>
             </Button>
           </div>
           {confirmDelete && (
-            <div className="grid gap-2" role="group" aria-label="Confirmar eliminación de cuenta">
+            <div
+              className="grid gap-2"
+              role="group"
+              aria-label={t('Confirmar eliminación de cuenta')}
+            >
               <p className="m-0 text-sm text-muted">
-                Se eliminarán tu cuenta y tu progreso guardado. Esta acción es irreversible.
+                {t('Se eliminarán tu cuenta y tu progreso guardado. Esta acción es irreversible.')}
               </p>
               <Button
                 size="compact"
@@ -114,18 +119,18 @@ export function AccountStatus({
                 loading={account.busy}
                 onClick={() => void controller.deleteAccount()}
               >
-                Eliminar definitivamente
+                {t('Eliminar definitivamente')}
               </Button>
               <Button
                 size="compact"
                 disabled={account.busy}
                 onClick={() => setConfirmDelete(false)}
               >
-                Cancelar
+                {t('Cancelar')}
               </Button>
               {account.error && (
                 <p role="alert" className="m-0 text-danger">
-                  {account.error}
+                  {gameText(account.error)}
                 </p>
               )}
             </div>
@@ -134,15 +139,16 @@ export function AccountStatus({
       ) : (
         <>
           <p className={`m-0 text-justify text-muted${sidebar ? ' text-xs leading-relaxed' : ''}`}>
-            Tu perfil y tu progreso se guardan en este navegador. Crea una cuenta para conservarlos
-            y acceder a ellos desde otros dispositivos, o inicia sesión si ya tienes una.
+            {t(
+              'Tu perfil y tu progreso se guardan en este navegador. Crea una cuenta para conservarlos y acceder a ellos desde otros dispositivos, o inicia sesión si ya tienes una.',
+            )}
           </p>
           <div className="grid gap-2">
             <Button size="compact" onClick={() => controller.open('signin')}>
-              Iniciar sesión
+              {t('Iniciar sesión')}
             </Button>
             <Button size="compact" variant="primary" onClick={() => controller.open('signup')}>
-              Crear cuenta
+              {t('Crear cuenta')}
             </Button>
           </div>
         </>
@@ -182,23 +188,23 @@ export function AccountDialog() {
   }, [mode, confirmation]);
 
   const title = confirmation
-    ? 'Revisa tu correo'
+    ? t('Revisa tu correo')
     : mode === 'signup'
-      ? 'Crear cuenta'
+      ? t('Crear cuenta')
       : mode === 'recover'
-        ? 'Recuperar contraseña'
+        ? t('Recuperar contraseña')
         : mode === 'password'
-          ? 'Nueva contraseña'
-          : 'Iniciar sesión';
+          ? t('Nueva contraseña')
+          : t('Iniciar sesión');
   const description = confirmation
-    ? account.message
+    ? t(account.message ?? '')
     : mode === 'recover'
-      ? 'Introduce tu correo para recuperar el acceso a tu cuenta.'
+      ? t('Introduce tu correo para recuperar el acceso a tu cuenta.')
       : mode === 'password'
-        ? 'Elige una contraseña nueva para tu cuenta.'
+        ? t('Elige una contraseña nueva para tu cuenta.')
         : mode === 'signup'
-          ? 'Crea tu cuenta para jugar en línea y guardar tu progreso.'
-          : 'Juega en línea y guarda tu progreso en la nube.';
+          ? t('Crea tu cuenta para jugar en línea y guardar tu progreso.')
+          : t('Juega en línea y guarda tu progreso en la nube.');
 
   return (
     <dialog
@@ -249,7 +255,7 @@ export function AccountDialog() {
         <Button
           size="icon"
           variant="ghost"
-          aria-label="Cerrar acceso a cuenta"
+          aria-label={t('Cerrar acceso a cuenta')}
           className="absolute right-3 top-3"
           onClick={controller.close}
         >
@@ -268,7 +274,7 @@ export function AccountDialog() {
         </Button>
         {!account.available ? (
           <p className="text-sm leading-relaxed text-muted">
-            El acceso a cuentas aún no está configurado. Puedes jugar como invitado.
+            {t('El acceso a cuentas aún no está configurado. Puedes jugar como invitado.')}
           </p>
         ) : confirmation ? (
           <Button
@@ -276,7 +282,7 @@ export function AccountDialog() {
             className="h-12 w-full"
             onClick={() => controller.open('signin')}
           >
-            Volver a iniciar sesión
+            {t('Volver a iniciar sesión')}
           </Button>
         ) : mode ? (
           <AccountForm key={mode} email={email} onEmailChange={setEmail} />
@@ -287,7 +293,7 @@ export function AccountDialog() {
         >
           {!confirmation && (mode === 'signin' || mode === 'signup') && (
             <div className="flex flex-wrap items-center justify-center gap-x-1 text-sm text-muted">
-              {mode === 'signin' ? '¿No tienes cuenta?' : '¿Ya tienes cuenta?'}
+              {mode === 'signin' ? t('¿No tienes cuenta?') : t('¿Ya tienes cuenta?')}
               <Button
                 size="compact"
                 variant="ghost"
@@ -295,7 +301,7 @@ export function AccountDialog() {
                 disabled={account.busy}
                 onClick={() => controller.open(mode === 'signin' ? 'signup' : 'signin')}
               >
-                {mode === 'signin' ? 'Crear cuenta' : 'Iniciar sesión'}
+                {mode === 'signin' ? t('Crear cuenta') : t('Iniciar sesión')}
               </Button>
             </div>
           )}
@@ -306,7 +312,7 @@ export function AccountDialog() {
               disabled={account.busy}
               onClick={() => controller.open('signin')}
             >
-              Volver a iniciar sesión
+              {t('Volver a iniciar sesión')}
             </Button>
           )}
           {!account.user && (
@@ -315,7 +321,7 @@ export function AccountDialog() {
               className="w-full font-normal text-muted"
               onClick={controller.close}
             >
-              Seguir como invitado
+              {t('Seguir como invitado')}
             </Button>
           )}
         </footer>
@@ -367,7 +373,7 @@ function AccountForm({
         {mode === 'signup' && (
           <div className="grid gap-2">
             <label className="text-sm font-semibold" htmlFor="account-username">
-              Nombre de usuario
+              {t('Nombre de usuario')}
             </label>
             <Input
               id="account-username"
@@ -380,14 +386,14 @@ function AccountForm({
               className="h-12"
             />
             <small id="account-username-hint" className="text-muted">
-              Hasta 24 caracteres. Debe ser único, sin distinguir mayúsculas y minúsculas.
+              {t('Hasta 24 caracteres. Debe ser único, sin distinguir mayúsculas y minúsculas.')}
             </small>
           </div>
         )}
         {mode !== 'password' && (
           <div className="grid gap-2">
             <label className="text-sm font-semibold" htmlFor="account-email">
-              Correo electrónico
+              {t('Correo electrónico')}
             </label>
             <Input
               id="account-email"
@@ -407,7 +413,7 @@ function AccountForm({
           <div className="grid gap-2">
             <div className="flex min-h-6 flex-wrap items-center justify-between gap-x-2">
               <label className="text-sm font-semibold" htmlFor="account-password">
-                Contraseña
+                {t('Contraseña')}
               </label>
               {mode === 'signin' && (
                 <Button
@@ -416,7 +422,7 @@ function AccountForm({
                   className="px-0 text-xs font-normal text-accent"
                   onClick={() => controller.open('recover')}
                 >
-                  ¿Olvidaste tu contraseña?
+                  {t('¿Olvidaste tu contraseña?')}
                 </Button>
               )}
             </div>
@@ -433,12 +439,12 @@ function AccountForm({
                 }}
                 onInvalid={(event) => {
                   if (creatingPassword && event.currentTarget.value)
-                    event.currentTarget.setCustomValidity(NEW_PASSWORD_HINT);
+                    event.currentTarget.setCustomValidity(t(NEW_PASSWORD_HINT));
                 }}
                 required
                 minLength={creatingPassword ? 8 : 1}
                 pattern={creatingPassword ? NEW_PASSWORD_PATTERN : undefined}
-                title={creatingPassword ? NEW_PASSWORD_HINT : undefined}
+                title={creatingPassword ? t(NEW_PASSWORD_HINT) : undefined}
                 maxLength={128}
                 aria-describedby={creatingPassword ? 'account-password-hint' : undefined}
                 className="h-12 pr-12"
@@ -447,7 +453,7 @@ function AccountForm({
                 size="icon"
                 variant="ghost"
                 className="absolute top-0.5 right-0.5"
-                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                aria-label={showPassword ? t('Ocultar contraseña') : t('Mostrar contraseña')}
                 aria-pressed={showPassword}
                 onClick={() => setShowPassword((shown) => !shown)}
               >
@@ -471,7 +477,7 @@ function AccountForm({
             {creatingPassword && (
               <ul
                 id="account-password-hint"
-                aria-label="Requisitos de la contraseña"
+                aria-label={t('Requisitos de la contraseña')}
                 aria-live="polite"
                 className="m-0 grid list-none gap-1.5 p-0 text-xs leading-relaxed"
               >
@@ -487,9 +493,11 @@ function AccountForm({
                       </span>
                       <span>
                         {passwordEdited && (
-                          <span className="sr-only">{met ? 'Cumplido: ' : 'Pendiente: '}</span>
+                          <span className="sr-only">
+                            {met ? t('Cumplido: ') : t('Pendiente: ')}
+                          </span>
                         )}
-                        {label}
+                        {t(label)}
                       </span>
                     </li>
                   );
@@ -507,9 +515,9 @@ function AccountForm({
               aria-describedby="account-import-hint"
             />
             <div className="text-sm leading-relaxed">
-              <label htmlFor="account-import">Importar mi progreso de invitado</label>
+              <label htmlFor="account-import">{t('Importar mi progreso de invitado')}</label>
               <p id="account-import-hint" className="mt-1 mb-0 text-xs text-muted">
-                La copia de este navegador se conservará.
+                {t('La copia de este navegador se conservará.')}
               </p>
             </div>
           </div>
@@ -521,17 +529,17 @@ function AccountForm({
             className="m-0 text-sm leading-relaxed text-danger focus:outline-none"
             role="alert"
           >
-            {account.error}
+            {gameText(account.error)}
           </p>
         )}
         <Button type="submit" variant="primary" loading={account.busy} className="h-12 w-full">
           {mode === 'recover'
-            ? 'Enviar enlace'
+            ? t('Enviar enlace')
             : mode === 'password'
-              ? 'Guardar contraseña'
+              ? t('Guardar contraseña')
               : mode === 'signup'
-                ? 'Crear cuenta'
-                : 'Iniciar sesión'}
+                ? t('Crear cuenta')
+                : t('Iniciar sesión')}
         </Button>
       </fieldset>
     </form>

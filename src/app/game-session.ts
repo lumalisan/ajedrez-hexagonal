@@ -1,3 +1,4 @@
+import { gameText, playerName, t } from '../i18n';
 import { chooseMachineAction, type SearchMetadata } from '../ai';
 import { WorkerAiStrategy, difficultyBudget } from '../ai-strategy';
 import { AudioDirector } from '../audio';
@@ -450,7 +451,7 @@ export function createGameSession(
           error:
             error instanceof Error
               ? error.message
-              : 'No se pudo cargar la clasificación. Reinténtalo.',
+              : t('No se pudo cargar la clasificación. Reinténtalo.'),
         };
         render();
       });
@@ -508,7 +509,7 @@ export function createGameSession(
   function persistAchievements(): void {
     if (!saveAchievementProgress(achievements) && !achievementStorageWarningShown) {
       achievementStorageWarningShown = true;
-      showToast('Los logros seguirán activos, pero este navegador no permite guardarlos.');
+      showToast(t('Los logros seguirán activos, pero este navegador no permite guardarlos.'));
     }
   }
 
@@ -519,14 +520,14 @@ export function createGameSession(
     progression = result.progress;
     if (!savePlayerProgression(progression) && !achievementStorageWarningShown) {
       achievementStorageWarningShown = true;
-      showToast('El progreso sigue activo, pero este navegador no permite guardarlo.');
+      showToast(t('El progreso sigue activo, pero este navegador no permite guardarlo.'));
     }
     achievementQueue.push(...result.unlocked);
     if (achievementQueue.length && !achievementNotification && achievementTimer === null)
       achievementTimer = later(showNextAchievement, 750);
     if (result.xpEarned) showToast(`+${result.xpEarned} XP`);
     if (after.tier > before.tier)
-      showToast(`¡Has subido de categoría! ${before.category} → ${after.category}.`);
+      showToast(t`¡Has subido de categoría! ${t(before.category)} → ${t(after.category)}.`);
     render();
   }
 
@@ -676,7 +677,7 @@ export function createGameSession(
 
   function openReplay(initialAction?: number): void {
     if (gameMode === 'online' && !state.outcome) {
-      showToast('La repetición estará disponible al terminar la partida en línea.');
+      showToast(t('La repetición estará disponible al terminar la partida en línea.'));
       return;
     }
     if (!matchRecord || animating || machineThinking) return;
@@ -693,7 +694,7 @@ export function createGameSession(
     replayCursor = 0;
     setReplayCursor(initialAction ?? matchRecord.currentAction);
     recordTelemetry('analysis-opened', { actions: matchRecord.currentAction });
-    announce('Repetición abierta. El tablero permanece visible.');
+    announce(t('Repetición abierta. El tablero permanece visible.'));
   }
 
   function openHistoryReplay(record: MatchRecord): void {
@@ -701,7 +702,7 @@ export function createGameSession(
     try {
       record = parseRecord(serializeRecord(record));
     } catch (error) {
-      showToast(error instanceof Error ? error.message : 'No se pudo abrir la repetición.');
+      showToast(error instanceof Error ? error.message : t('No se pudo abrir la repetición.'));
       return;
     }
     syncPlayDuration();
@@ -759,7 +760,7 @@ export function createGameSession(
     replayCursor = 0;
     renderer?.resetView();
     setReplayCursor(0);
-    announce('Repetición del historial abierta.');
+    announce(t('Repetición del historial abierta.'));
   }
 
   function closeReplay(): void {
@@ -792,13 +793,13 @@ export function createGameSession(
   function revealHint(scenario: ScenarioDefinition): void {
     const reveal = nextScenarioHint(scenario, scenarioHintsRevealed);
     if (!reveal.hint) {
-      showToast('Ya has revelado todas las pistas de esta misión.');
+      showToast(t('Ya has revelado todas las pistas de esta misión.'));
       return;
     }
     scenarioHintsRevealed = reveal.revealedCount;
     persistScenarioHints(scenario);
     recordTelemetry('academy-hint', { scenario: scenario.id, revealed: scenarioHintsRevealed });
-    announce(`Pista ${scenarioHintsRevealed} de ${reveal.total}: ${reveal.hint}`);
+    announce(t`Pista ${scenarioHintsRevealed} de ${reveal.total}: ${reveal.hint}`);
   }
 
   function showScenarioSuccess(scenario: ScenarioDefinition): void {
@@ -917,7 +918,7 @@ export function createGameSession(
       step.target ??
       (selectedId ? getPiece(state, selectedId)?.position : null) ?? { q: 0, r: 0 };
     render();
-    announce(`${step.title}. ${step.instruction}`);
+    announce(`${t(step.title)}. ${t(step.instruction)}`);
   }
 
   function advanceTutorial(preserveDraft = false): void {
@@ -1002,7 +1003,7 @@ export function createGameSession(
       if (free && state.outcome?.type === 'win' && state.outcome.winner === 0) {
         tutorial = { ...tutorial, completed: true };
         acceptProgression(recordLearning(progression, 'tutorial', new Date().toISOString()));
-        announce('Tutorial completado. Has destruido la fortaleza enemiga.');
+        announce(t('Tutorial completado. Has destruido la fortaleza enemiga.'));
       } else {
         // Scripted lessons have no opposing turns, clocks, repetitions or draws.
         state = {
@@ -1013,7 +1014,7 @@ export function createGameSession(
           noProgressPlyCount: 0,
         };
         if (!free) advanceTutorial();
-        else announce('Turno de Cian. Continúa practicando.');
+        else announce(t('Turno de Cian. Continúa practicando.'));
       }
     } finally {
       if (!disposed && operationEpoch === epoch) {
@@ -1099,7 +1100,7 @@ export function createGameSession(
         mode = { kind: 'actionChoice', actions: matching };
         pendingAction = null;
         render();
-        announce('Hay varias maniobras en esa casilla. Elige la orden en el panel.');
+        announce(t('Hay varias maniobras en esa casilla. Elige la orden en el panel.'));
         return;
       }
     }
@@ -1119,7 +1120,7 @@ export function createGameSession(
       mode = { kind: 'pieceChoice', pieceIds: pieces.map((piece) => piece.id) };
       pendingAction = null;
       render();
-      announce('Casilla apilada. Elige unidad de aire o suelo.');
+      announce(t('Casilla apilada. Elige unidad de aire o suelo.'));
     }
   }
 
@@ -1140,7 +1141,7 @@ export function createGameSession(
     }
     render();
     announce(
-      `${pieceAccessibleLabel(state, piece, viewPlayer())}. ${piece.owner === state.activePlayer ? 'Unidad lista.' : 'Unidad rival.'}`,
+      `${pieceAccessibleLabel(state, piece, viewPlayer(), t)}. ${piece.owner === state.activePlayer ? t('Unidad lista.') : t('Unidad rival.')}`,
     );
   }
 
@@ -1164,7 +1165,7 @@ export function createGameSession(
     pendingAction = null;
     mode = { kind: 'default' };
     render();
-    announce('Orden cancelada.');
+    announce(t('Orden cancelada.'));
   }
 
   function setPending(action: GameAction): void {
@@ -1189,7 +1190,7 @@ export function createGameSession(
     render();
     const requiresConfirmation = shouldConfirmAction(action);
     announce(
-      `${describeAction(state, action)}.${requiresConfirmation ? ' Pulsa confirmar para ejecutar.' : ' Ejecutando orden.'}`,
+      `${gameText(describeAction(state, action))}.${requiresConfirmation ? t(' Pulsa confirmar para ejecutar.') : t(' Ejecutando orden.')}`,
     );
     if (!requiresConfirmation) void executeTurn(action);
   }
@@ -1284,7 +1285,7 @@ export function createGameSession(
     const result = matchController ? matchController.commit(action) : applyAction(state, action);
     if (!result.ok) {
       audio.playInvalid();
-      showToast(result.error ?? 'Orden rechazada.');
+      showToast(result.error ?? t('Orden rechazada.'));
       return;
     }
 
@@ -1359,7 +1360,7 @@ export function createGameSession(
       recordActiveScenarioAttempt(false);
       showScenarioRetry(activeScenario, scenarioProgress.feedback);
     } else if (activeScenario) {
-      announce(scenarioProgress?.feedback ?? scenarioLessonAt(activeScenario, state.ply));
+      announce(scenarioProgress?.feedback ?? gameText(scenarioLessonAt(activeScenario, state.ply)));
       if (scenarioProgress?.feedback) showToast(scenarioProgress.feedback);
       startActiveTurnClock();
       if (isMachineTurn()) void runMachineTurn();
@@ -1369,10 +1370,10 @@ export function createGameSession(
       audio.playTurn();
       const passedPlayer = result.events.find((event) => event.type === 'pass')?.owner;
       if (passedPlayer !== undefined) {
-        const message = `${PLAYER_NAMES[passedPlayer]} no tiene acciones legales y pasa. Turno de ${PLAYER_NAMES[state.activePlayer]}.`;
+        const message = t`${t(PLAYER_NAMES[passedPlayer])} no tiene acciones legales y pasa. Turno de ${t(PLAYER_NAMES[state.activePlayer])}.`;
         showToast(message);
         announce(message);
-      } else announce(`Turno de ${PLAYER_NAMES[state.activePlayer]}.`);
+      } else announce(t`Turno de ${t(PLAYER_NAMES[state.activePlayer])}.`);
       if (gameMode === 'local' && preferences.handoffScreen) showHandoffDialog();
       else {
         startActiveTurnClock();
@@ -1407,10 +1408,10 @@ export function createGameSession(
     render();
     if (expiredTurn) {
       const count = matchRecord?.clock?.turnTimeouts?.[state.activePlayer] ?? 0;
-      const message = `${PLAYER_NAMES[state.activePlayer]} ha agotado el tiempo de turno (${count}/${TURN_TIMEOUT_LIMIT}). La IA juega este turno.`;
+      const message = t`${t(PLAYER_NAMES[state.activePlayer])} ha agotado el tiempo de turno (${count}/${TURN_TIMEOUT_LIMIT}). La IA juega este turno.`;
       announce(message);
       showToast(message);
-    } else announce('Turno de la máquina. Pensando jugada.');
+    } else announce(t('Turno de la máquina. Pensando jugada.'));
     await delay(preferences.reducedMotion ? 60 : 220);
     if (
       disposed ||
@@ -1499,9 +1500,9 @@ export function createGameSession(
     if (!matchRecord) return;
     try {
       if (!saveActiveMatch(matchRecord))
-        showToast('No se pudo guardar la partida en este navegador.');
+        showToast(t('No se pudo guardar la partida en este navegador.'));
     } catch {
-      showToast('No se pudo guardar la partida en este navegador.');
+      showToast(t('No se pudo guardar la partida en este navegador.'));
     }
   }
 
@@ -1627,11 +1628,13 @@ export function createGameSession(
       navigator.vibrate?.([60, 40, 120]);
     }
     announce(
-      outcomeText(
-        state.outcome,
-        state.outcome.type === 'win'
-          ? participantName(matchConfig?.participants[state.outcome.winner])
-          : undefined,
+      gameText(
+        outcomeText(
+          state.outcome,
+          state.outcome.type === 'win'
+            ? playerName(participantName(matchConfig?.participants[state.outcome.winner]))
+            : undefined,
+        ),
       ),
     );
     showOutcomeDialog();
@@ -1737,23 +1740,25 @@ export function createGameSession(
   function announceCell(hex: Hex): void {
     const inspected = selectedId ? getPiece(state, selectedId) : undefined;
     const actionLabel =
-      inspected?.owner !== state.activePlayer ? 'Amenazas potenciales' : 'Acciones legales';
+      inspected?.owner !== state.activePlayer ? t('Amenazas potenciales') : t('Acciones legales');
     const occupancy = occupancyAt(state, hex);
     const pieces = [occupancy.ground, occupancy.air].filter((piece): piece is Piece =>
       Boolean(piece),
     );
     const legal = [
       ...new Set(
-        actionsAtHex(state, visibleActions, hex).map((action) => describeAction(state, action)),
+        actionsAtHex(state, visibleActions, hex).map((action) =>
+          gameText(describeAction(state, action)),
+        ),
       ),
     ];
     const inFiringRange = currentFiringRange().some((cell) => equalHex(cell, hex));
     announce(
       `${
         pieces.length
-          ? pieces.map((piece) => pieceAccessibleLabel(state, piece, viewPlayer())).join('. ')
-          : `Casilla ${hex.q}, ${hex.r}, vacía.`
-      }${inFiringRange ? ' Alcance potencial de disparo.' : ''}${legal.length ? ` ${actionLabel}: ${legal.join('; ')}.` : ''}`,
+          ? pieces.map((piece) => pieceAccessibleLabel(state, piece, viewPlayer(), t)).join('. ')
+          : t`Casilla ${hex.q}, ${hex.r}, vacía.`
+      }${inFiringRange ? t(' Alcance potencial de disparo.') : ''}${legal.length ? ` ${actionLabel}: ${legal.join('; ')}.` : ''}`,
     );
   }
 
@@ -1939,11 +1944,12 @@ export function createGameSession(
     render();
     announce(
       matchConfig.options.openingDraw
-        ? 'Sorteando el primer turno.'
-        : 'Nueva partida. Turno de ' +
+        ? t('Sorteando el primer turno.')
+        : t('Nueva partida. Turno de ') +
             participantLabel(
               matchConfig.participants[state.activePlayer],
-              PLAYER_NAMES[state.activePlayer],
+              t(PLAYER_NAMES[state.activePlayer]),
+              t,
             ) +
             '.',
     );
@@ -2010,7 +2016,7 @@ export function createGameSession(
       status: 'in-progress',
       elapsedPlies: 0,
       remainingPlies: scenario.maxPlies ?? null,
-      feedback: scenarioLessonAt(scenario, 0),
+      feedback: gameText(scenarioLessonAt(scenario, 0)),
     };
     scenarioHintsRevealed = 0;
     scenarioAttemptsRecorded = false;
@@ -2025,7 +2031,7 @@ export function createGameSession(
       difficulty: scenario.difficulty ?? 1,
     });
     render();
-    announce(`${scenario.title}. ${scenario.summary}`);
+    announce(`${t(scenario.title)}. ${t(scenario.summary)}`);
     showScenarioBriefing(scenario);
   }
 
@@ -2113,7 +2119,7 @@ export function createGameSession(
             activeScenario.maxPlies === undefined
               ? null
               : Math.max(0, activeScenario.maxPlies - restoredScenarioPlies),
-          feedback: scenarioLessonAt(activeScenario, restoredScenarioPlies),
+          feedback: gameText(scenarioLessonAt(activeScenario, restoredScenarioPlies)),
         }
       : null;
     renderer?.resetView();
@@ -2133,7 +2139,7 @@ export function createGameSession(
       presentOutcome();
       return;
     }
-    showToast(`Partida recuperada en la orden ${record.currentAction}.`);
+    showToast(t`Partida recuperada en la orden ${record.currentAction}.`);
     if (isMachineTurn()) void runMachineTurn();
   }
 
@@ -2155,7 +2161,7 @@ export function createGameSession(
       return;
     }
     if (state.outcome) {
-      showToast('La partida ha concluido. Puedes revisar su desarrollo en Ver repetición.');
+      showToast(t('La partida ha concluido. Puedes revisar su desarrollo en Ver repetición.'));
       return;
     }
     if (matchController?.record.clock) {
@@ -2182,7 +2188,7 @@ export function createGameSession(
     machineSearch = null;
 
     if (!matchController?.undo()) {
-      showToast('Deshacer no está permitido en este modo.');
+      showToast(t('Deshacer no está permitido en este modo.'));
       return;
     }
 
@@ -2210,7 +2216,7 @@ export function createGameSession(
     closeDialog();
     renderer?.snapToPlayer(viewPlayer());
     render();
-    announce('Última orden deshecha.');
+    announce(t('Última orden deshecha.'));
   }
 
   function navigateLocalHistory(direction: 'undo' | 'redo'): void {
@@ -2255,7 +2261,7 @@ export function createGameSession(
     if (state.outcome) presentOutcome();
     else {
       announce(
-        `${direction === 'undo' ? 'Última orden deshecha' : 'Última orden rehecha'}. Turno de ${PLAYER_NAMES[state.activePlayer]}.`,
+        t`${direction === 'undo' ? t('Última orden deshecha') : t('Última orden rehecha')}. Turno de ${t(PLAYER_NAMES[state.activePlayer])}.`,
       );
     }
   }
@@ -2272,14 +2278,16 @@ export function createGameSession(
       const record = parseRecord(await file.text());
       if (disposed || epoch !== operationEpoch) return;
       if (animating) {
-        throw new Error('Espera a que termine la animación y vuelve a importar la partida.');
+        throw new Error(t('Espera a que termine la animación y vuelve a importar la partida.'));
       }
       saveActiveMatch(record);
       excludeImportedAchievements(record);
       loadRecordIntoMatch(record);
       closeDialog();
     } catch (error) {
-      showDialogError(error instanceof Error ? error.message : 'No se pudo importar la partida.');
+      showDialogError(
+        error instanceof Error ? error.message : t('No se pudo importar la partida.'),
+      );
     }
   }
 
@@ -2287,16 +2295,16 @@ export function createGameSession(
     return {
       id: `custom:${scenario.id}`,
       title: scenario.title,
-      summary: scenario.summary ?? 'Completa el objetivo creado en el Laboratorio.',
+      summary: scenario.summary ?? t('Completa el objetivo creado en el Laboratorio.'),
       controlledPlayer: scenario.initialState.activePlayer,
       initialState: structuredClone(scenario.initialState),
       objective: scenario.objective ?? { kind: 'win' },
       maxPlies: scenario.maxPlies,
       category: 'strategic',
       difficulty: 2,
-      lesson: 'Misión creada localmente en el Laboratorio.',
+      lesson: t('Misión creada localmente en el Laboratorio.'),
       hints: scenario.hints ?? [],
-      successText: scenario.successText ?? 'Misión de laboratorio completada.',
+      successText: scenario.successText ?? t('Misión de laboratorio completada.'),
     };
   }
 
@@ -2472,8 +2480,9 @@ export function createGameSession(
           render();
           return;
         }
-        onlineError =
-          'Las partidas en línea todavía no están conectadas. Puedes jugar una batalla local mientras tanto.';
+        onlineError = t(
+          'Las partidas en línea todavía no están conectadas. Puedes jugar una batalla local mientras tanto.',
+        );
         render();
         return;
       }
@@ -2520,7 +2529,7 @@ export function createGameSession(
           onlineError =
             error instanceof Error
               ? error.message
-              : 'No se ha podido conectar. Inténtalo de nuevo.';
+              : t('No se ha podido conectar. Inténtalo de nuevo.');
         }
       } finally {
         if (!disposed && epoch === onlineEpoch) {
@@ -2563,8 +2572,10 @@ export function createGameSession(
           currentDialog = { kind: 'online' };
           onlineError =
             previous.status === 'private-waiting'
-              ? 'El código ha caducado. Crea otra partida privada para compartir un código nuevo.'
-              : 'La búsqueda ha terminado. Puedes volver a buscar partida.';
+              ? t(
+                  'El código ha caducado. Crea otra partida privada para compartir un código nuevo.',
+                )
+              : t('La búsqueda ha terminado. Puedes volver a buscar partida.');
         }
       }
       render();
@@ -2626,7 +2637,7 @@ export function createGameSession(
       next.drawOffer == null &&
       !state.outcome
     )
-      showToast('La propuesta de tablas ha sido rechazada.');
+      showToast(t('La propuesta de tablas ha sido rechazada.'));
     if (
       (currentDialog?.kind === 'resign' ||
         currentDialog?.kind === 'draw-offer' ||
@@ -2641,10 +2652,12 @@ export function createGameSession(
       lastEvents = events;
       if (entering)
         announce(
-          `Partida en línea. Juegas como ${participantLabel(matchConfig.participants[next.player], PLAYER_NAMES[next.player])}.`,
+          t`Partida en línea. Juegas como ${participantLabel(matchConfig.participants[next.player], t(PLAYER_NAMES[next.player]), t)}.`,
         );
       else if (!state.outcome)
-        announce(`Turno de ${participantName(matchConfig.participants[state.activePlayer])}.`);
+        announce(
+          t`Turno de ${playerName(participantName(matchConfig.participants[state.activePlayer]))}.`,
+        );
     }
     render();
     if (events.length) {
@@ -2739,10 +2752,11 @@ export function createGameSession(
       }
       persistCurrentMatch();
       announce(
-        'Primer turno: ' +
+        t('Primer turno: ') +
           participantLabel(
             matchConfig?.participants[state.activePlayer],
-            PLAYER_NAMES[state.activePlayer],
+            t(PLAYER_NAMES[state.activePlayer]),
+            t,
           ) +
           '.',
       );
@@ -2775,7 +2789,7 @@ export function createGameSession(
       if (record) {
         loadRecordIntoMatch(record);
         if (!state.outcome) persistCurrentMatch();
-      } else showToast('No hay una partida guardada que continuar.');
+      } else showToast(t('No hay una partida guardada que continuar.'));
     },
     importMatch: importMatchFile,
     exportMatch: exportCurrentMatch,
@@ -2796,7 +2810,9 @@ export function createGameSession(
       const saved = saveUserProfile(profile);
       if (currentDialog?.kind === 'profile') closeDialog();
       showToast(
-        saved ? 'Perfil guardado.' : 'Perfil actualizado. No se pudo guardar en este navegador.',
+        saved
+          ? t('Perfil guardado.')
+          : t('Perfil actualizado. No se pudo guardar en este navegador.'),
       );
     },
     markStoryChapterRead(chapterId) {
@@ -2827,8 +2843,8 @@ export function createGameSession(
         renderer?.snapToPlayer(viewPlayer());
         announce(
           preferences.fixedBoard
-            ? 'Tablero fijo. Cian permanece abajo y Ámbar arriba.'
-            : `Giro por turnos activado. Vista de ${PLAYER_NAMES[state.activePlayer]}.`,
+            ? t('Tablero fijo. Cian permanece abajo y Ámbar arriba.')
+            : t`Giro por turnos activado. Vista de ${t(PLAYER_NAMES[state.activePlayer])}.`,
         );
       }
       render();
@@ -2946,7 +2962,7 @@ export function createGameSession(
           revision: onlineState.revision,
         }).then(() => {
           if (!disposed && epoch === onlineEpoch && !onlineError)
-            showToast('Propuesta de tablas enviada al rival.');
+            showToast(t('Propuesta de tablas enviada al rival.'));
         });
       } else if (matchRecord) {
         localDrawOfferedTurn = {

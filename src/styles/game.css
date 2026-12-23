@@ -2657,6 +2657,44 @@ button:disabled {
   color: var(--move);
 }
 
+.home-language {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 146px;
+}
+.home-language label {
+  display: flex;
+  color: var(--move);
+}
+.home-language .game-select {
+  width: 122px;
+}
+@media (max-width: 520px) {
+  .home-utility-actions {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .home-utility-actions .home-language {
+    min-width: 0;
+  }
+  .home-utility-actions .home-language label {
+    position: absolute;
+  }
+  .home-language svg,
+  .home-utility-actions .icon-button .home-utility-label {
+    display: none;
+  }
+  .home-utility-actions [data-account-access] {
+    flex: 1;
+    padding-inline: 4px;
+    line-height: 1.15;
+  }
+  .home-utility-actions button.icon-button {
+    flex: 0 0 44px;
+  }
+}
 .home-utility-actions {
   position: fixed;
   z-index: 22;

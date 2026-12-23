@@ -7,11 +7,16 @@ export function participantName(participant: Participant | undefined): string {
   return participant?.name.trim() || 'Invitado';
 }
 
-export function participantLabel(participant: Participant | undefined, fallback: string): string {
+export function participantLabel(
+  participant: Participant | undefined,
+  fallback: string,
+  translate: (value: string) => string = (value) => value,
+): string {
   if (!participant) return fallback;
+  const name = participant.name === 'Invitado' ? translate(participant.name) : participant.name;
   return participant.faction && participant.kind === 'human'
-    ? participant.name + ' · ' + FACTIONS[participant.faction].name
-    : participant.name;
+    ? name + ' · ' + translate(FACTIONS[participant.faction].name)
+    : name;
 }
 export function participantColor(participant: Participant | undefined, player: Player): string {
   return participant?.faction

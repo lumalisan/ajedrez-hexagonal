@@ -12,6 +12,49 @@ const sessionId = '00000000-0000-4000-8000-000000000003';
 const visitorId = '00000000-0000-4000-8000-000000000004';
 const origin = 'https://example.test';
 
+describe('estadísticas de partidas', () => {
+  function report(
+    rows: { bucket: number; owner: string; opponent: string | null; matches: number }[],
+    period = '30d',
+  ) {
+    const query = vi
+      .fn()
+      .mockResolvedValueOnce({ rows })
+      .mockResolvedValueOnce({ rows: [{ firstObservedAt: null }] });
+    return new AdminService({ query } as unknown as Pool).matchStats(period);
+  }
+
+  it('asocia un invitado distinto a cada cuenta y lo conserva entre días', async () => {
+    const data = await report([
+      { bucket: 0, owner: 'Rold88', opponent: 'guest', matches: 6 },
+      { bucket: 1, owner: 'Rold88', opponent: 'guest', matches: 4 },
+      { bucket: 1, owner: 'Lumalisan', opponent: 'guest', matches: 5 },
+    ]);
+    expect(data).toMatchObject({ matches: 15, players: 4, previousMatches: 0, previousPlayers: 0 });
+    expect(data.buckets).toHaveLength(30);
+    expect(data.buckets.slice(0, 3).map((b) => b.matches)).toEqual([6, 9, 0]);
+  });
+
+  it('deduplica entre modalidades, excluye a la máquina y separa el período anterior', async () => {
+    const data = await report(
+      [
+        { bucket: -1, owner: playerId, opponent: null, matches: 5 },
+        { bucket: 0, owner: playerId, opponent: null, matches: 2 },
+        { bucket: 8, owner: adminId, opponent: playerId, matches: 1 },
+        { bucket: 23, owner: playerId, opponent: adminId, matches: 1 },
+      ],
+      '24h',
+    );
+    expect(data).toMatchObject({ matches: 4, players: 2, previousMatches: 5, previousPlayers: 1 });
+    expect(data.buckets).toHaveLength(24);
+    expect(data.buckets.at(-1)?.end).toBe(data.end);
+  });
+
+  it('rechaza períodos desconocidos', async () => {
+    await expect(report([], '8d')).rejects.toThrow('Período no válido');
+  });
+});
+
 describe('administración privada', () => {
   it.each([
     ['42883', 503, 'migraciones'],

@@ -31,7 +31,11 @@ try {
     { width: 1024, height: 768 },
     { width: 390, height: 844 },
   ]) {
-    const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+    const context = await browser.newContext({
+      locale: 'es-ES',
+      viewport,
+      reducedMotion: 'reduce',
+    });
     const page = await context.newPage();
     page.on('pageerror', (error) => errors.push(error.message));
     await page.addInitScript(() =>

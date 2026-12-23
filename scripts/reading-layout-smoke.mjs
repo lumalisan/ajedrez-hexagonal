@@ -33,7 +33,7 @@ try {
     { width: 1920, height: 1080 },
     { width: 390, height: 844 },
   ]) {
-    const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
+    const page = await browser.newPage({ locale: 'es-ES', viewport, reducedMotion: 'reduce' });
     await page.goto('http://127.0.0.1:4178', { waitUntil: 'networkidle' });
     await page.locator('[data-home-action="rules"]').click();
     const article = page.locator('#rules-article');

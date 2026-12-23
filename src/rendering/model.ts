@@ -234,26 +234,36 @@ export function pieceAccessibleLabel(
   state: GameState,
   piece: Piece,
   viewpoint: Player = state.activePlayer,
+  translate: (text: string, ...values: unknown[]) => string = (text, ...values) =>
+    text.replace(/\{(\d+)\}/g, (_, i: string) => String(values[Number(i)])),
 ): string {
   const owner = piece.owner === 0 ? 'Cian' : 'Ámbar';
   const position = `${signed(piece.position.q)}, ${signed(piece.position.r)}`;
   const layer = isAirPiece(piece) ? 'aire' : 'suelo';
   const details =
     piece.type === 'soldier'
-      ? `, orientado ${directionNameForPlayer(piece.facing, viewpoint)}`
+      ? translate(', orientado {0}', translate(directionNameForPlayer(piece.facing, viewpoint)))
       : piece.type === 'airplane'
-        ? `, orientado ${directionNameForPlayer(piece.facing, viewpoint)}`
+        ? translate(', orientado {0}', translate(directionNameForPlayer(piece.facing, viewpoint)))
         : piece.type === 'medium'
-          ? `, cañón ${directionNameForPlayer(piece.cannon, viewpoint)}`
+          ? translate(', cañón {0}', translate(directionNameForPlayer(piece.cannon, viewpoint)))
           : piece.type === 'fortress'
-            ? `, ${piece.hp} puntos de vida`
+            ? translate(', {0} puntos de vida', piece.hp)
             : piece.type === 'long'
-              ? `, ${piece.missilesRemaining ?? 2} de 2 misiles disponibles`
+              ? translate(', {0} de 2 misiles disponibles', piece.missilesRemaining ?? 2)
               : '';
   const protectedByEnemy = isProtectedByPlayer(state, piece.position, otherPlayerOf(piece.owner))
-    ? ', en zona antiaérea enemiga'
+    ? translate(', en zona antiaérea enemiga')
     : '';
-  return `${PIECE_SHORT_NAMES[piece.type]}, ${owner}, ${layer}, coordenadas ${position}${details}${protectedByEnemy}`;
+  return translate(
+    '{0}, {1}, {2}, coordenadas {3}{4}{5}',
+    translate(PIECE_SHORT_NAMES[piece.type]),
+    translate(owner),
+    translate(layer),
+    position,
+    details,
+    protectedByEnemy,
+  );
 }
 
 function directionNameForPlayer(direction: Direction, player: Player): string {

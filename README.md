@@ -6,6 +6,18 @@ Los ejércitos están formados por máquinas controladas a distancia por humanos
 Hexfortia. Los [diseños oficiales de las nueve unidades](assets/units/README.md)
 pueden consultarse también en el manual del juego.
 
+## Idiomas
+
+La portada permite cambiar entre español e inglés sin recargar la página. La primera visita
+usa el primer idioma compatible del navegador y, en su defecto, el español. La elección se
+guarda en este navegador, independientemente de la cuenta. Ambos idiomas funcionan sin conexión.
+
+El texto en español sirve de clave y de respaldo. En React se usa `t('Nueva partida')` para
+etiquetas y la plantilla etiquetada `t` para mensajes con variables. En `src/i18n/en.json`
+los parámetros se numeran desde `{0}`. Los mensajes ya formados por el motor o el servidor
+usan `gameText` y las plantillas de `src/i18n/messages.en.json`. Los registros mantienen
+su formato original. No se envían textos a servicios de traducción.
+
 ## Ejecutar
 
 El gestor de paquetes del proyecto es **pnpm**. La versión está fijada en el campo `packageManager` de `package.json`; las instrucciones para trabajar en el repositorio están en [AGENTS.md](AGENTS.md).

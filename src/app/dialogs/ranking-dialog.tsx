@@ -1,3 +1,4 @@
+import { gameText, t } from '../../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { fetchPublicProfile } from '../../ranking-client';
 import type { PublicPlayerProfile } from '../../ranking-contracts';
@@ -29,7 +30,7 @@ export function RankingDialog() {
       },
       () => {
         if (!request.signal.aborted)
-          setView({ error: 'No se pudo cargar el perfil. Vuelve a intentarlo.' });
+          setView({ error: t('No se pudo cargar el perfil. Vuelve a intentarlo.') });
       },
     );
     return () => request.abort();
@@ -41,23 +42,27 @@ export function RankingDialog() {
     };
     if (view.data) return <ProfileDialog publicProfile={view.data} onClose={closeProfile} />;
     return (
-      <section aria-label="Perfil de usuario">
-        <DialogClose label="Cerrar perfil" className="dialog-corner-close" onClose={closeProfile} />
-        <h2 id="active-dialog-title">Perfil del jugador</h2>
+      <section aria-label={t('Perfil de usuario')}>
+        <DialogClose
+          label={t('Cerrar perfil')}
+          className="dialog-corner-close"
+          onClose={closeProfile}
+        />
+        <h2 id="active-dialog-title">{t('Perfil del jugador')}</h2>
         {view.error ? (
           <>
-            <p role="alert">{view.error}</p>
+            <p role="alert">{gameText(view.error)}</p>
             <Button
               onClick={() => {
                 setView({});
                 setAttempt((value) => value + 1);
               }}
             >
-              Reintentar
+              {t('Reintentar')}
             </Button>
           </>
         ) : (
-          <p role="status">Cargando perfil…</p>
+          <p role="status">{t('Cargando perfil…')}</p>
         )}
       </section>
     );
@@ -65,16 +70,16 @@ export function RankingDialog() {
   return (
     <section
       className="achievements-shell achievements-browser ranking-browser"
-      aria-label="Clasificación"
+      aria-label={t('Clasificación')}
     >
       <aside className="achievements-sidebar">
         <header className="achievements-heading">
-          <h2 id="active-dialog-title">Clasificación</h2>
+          <h2 id="active-dialog-title">{t('Clasificación')}</h2>
         </header>
-        <nav className="achievement-levels" aria-label="Modalidad de clasificación">
+        <nav className="achievement-levels" aria-label={t('Modalidad de clasificación')}>
           {(
             [
-              { id: 'online', label: 'En línea' },
+              { id: 'online', label: t('En línea') },
               { id: 'machine', label: 'Vs. Hexfortia' },
             ] as const
           ).map((item) => (
@@ -86,7 +91,7 @@ export function RankingDialog() {
                   commands.loadRanking({ mode: item.id, period: 'month', page: 0 });
                 }}
               >
-                {item.label}
+                {t(item.label)}
               </button>
             </div>
           ))}
@@ -104,7 +109,7 @@ export function RankingDialog() {
             <strong>{snapshot.profile.name}</strong>
           </button>
           <ProgressionSummary showActivity={false} progression={snapshot.progression} />
-          <DialogClose label="Cerrar clasificación" />
+          <DialogClose label={t('Cerrar clasificación')} />
         </header>
         <Tabs
           value={period}
@@ -115,21 +120,21 @@ export function RankingDialog() {
         >
           <TabsList
             className="achievements-toolbar flex flex-wrap gap-1"
-            aria-label="Periodo de clasificación"
+            aria-label={t('Periodo de clasificación')}
           >
             <TabsTrigger value="month" variant="plain">
-              Mensual
+              {t('Mensual')}
             </TabsTrigger>
             <TabsTrigger value="all" variant="plain">
-              Histórica
+              {t('Histórica')}
             </TabsTrigger>
           </TabsList>
           <TabsContent key={period} value={period} className="achievements-list ranking-content">
-            {busy && <p role="status">Cargando clasificación…</p>}
-            {error && <p role="alert">{error}</p>}
+            {busy && <p role="status">{t('Cargando clasificación…')}</p>}
+            {error && <p role="alert">{gameText(error)}</p>}
             {data && data.total === 0 && (
               <p role="status">
-                Todavía no hay jugadores con partidas completadas en este periodo.
+                {t('Todavía no hay jugadores con partidas completadas en este periodo.')}
               </p>
             )}
             {data && data.entries.length > 0 && (
@@ -138,24 +143,24 @@ export function RankingDialog() {
                   className="ranking-table-scroll"
                   tabIndex={0}
                   role="region"
-                  aria-label="Resultados de clasificación"
+                  aria-label={t('Resultados de clasificación')}
                 >
                   <table className="ranking-table">
                     <caption>
                       {period === 'all'
-                        ? 'Clasificación histórica'
-                        : 'Clasificación de los últimos 30 días'}
+                        ? t('Clasificación histórica')
+                        : t('Clasificación de los últimos 30 días')}
                     </caption>
                     <thead>
                       <tr>
                         {[
-                          'Posición',
-                          'Usuario',
-                          'Partidas jugadas',
-                          'Victorias',
-                          'Tablas',
-                          'Derrotas',
-                          'Puntuación',
+                          t('Posición'),
+                          t('Usuario'),
+                          t('Partidas jugadas'),
+                          t('Victorias'),
+                          t('Tablas'),
+                          t('Derrotas'),
+                          t('Puntuación'),
                         ].map((name) => (
                           <th key={name} scope="col">
                             {name}
@@ -170,7 +175,7 @@ export function RankingDialog() {
                             {shared ? (
                               entry.position
                             ) : (
-                              <span aria-label="Sin posición compartida">—</span>
+                              <span aria-label={t('Sin posición compartida')}>—</span>
                             )}
                           </td>
                           <th scope="row">
@@ -194,7 +199,7 @@ export function RankingDialog() {
                                 } else commands.openDialog({ kind: 'profile' });
                               }}
                               aria-label={entry.name}
-                              title={'Ver perfil de ' + entry.name}
+                              title={t('Ver perfil de ') + entry.name}
                               disabled={shared && !entry.playerId}
                             >
                               <ProfileAvatar
@@ -221,14 +226,17 @@ export function RankingDialog() {
                     </tbody>
                   </table>
                 </div>
-                <p className="ranking-scroll-hint">Desliza la tabla para ver todas las columnas.</p>
+                <p className="ranking-scroll-hint">
+                  {t('Desliza la tabla para ver todas las columnas.')}
+                </p>
               </>
             )}
             {!shared && (
               <div className="mt-4 grid gap-3">
                 <p className="m-0 text-muted">
-                  La clasificación solo muestra tus resultados en este navegador. Crea una cuenta o
-                  inicia sesión para consultar la clasificación completa.
+                  {t(
+                    'La clasificación solo muestra tus resultados en este navegador. Crea una cuenta o inicia sesión para consultar la clasificación completa.',
+                  )}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Button
@@ -236,16 +244,16 @@ export function RankingDialog() {
                     variant="primary"
                     onClick={() => controller.open('signup')}
                   >
-                    Crear cuenta
+                    {t('Crear cuenta')}
                   </Button>
                   <Button size="compact" onClick={() => controller.open('signin')}>
-                    Iniciar sesión
+                    {t('Iniciar sesión')}
                   </Button>
                 </div>
               </div>
             )}
             <nav
-              aria-label="Páginas de clasificación"
+              aria-label={t('Páginas de clasificación')}
               className="mt-4 flex flex-wrap items-center gap-3"
               hidden={!shared || (!busy && !data?.total)}
             >
@@ -254,16 +262,16 @@ export function RankingDialog() {
                 disabled={busy || page === 0}
                 onClick={() => commands.loadRanking({ ...query, page: page - 1 })}
               >
-                Anterior
+                {t('Anterior')}
               </Button>
               <span aria-live="polite">
-                Página {page + 1}
+                {t('Página')} {page + 1}
                 {data
-                  ? ' de ' +
+                  ? t(' de ') +
                     Math.max(1, Math.ceil(data.total / data.pageSize)) +
                     ' · ' +
                     data.total +
-                    ' jugadores'
+                    t(' jugadores')
                   : ''}
               </span>
               <Button
@@ -271,7 +279,7 @@ export function RankingDialog() {
                 disabled={busy || !data || (page + 1) * data.pageSize >= data.total}
                 onClick={() => commands.loadRanking({ ...query, page: page + 1 })}
               >
-                Siguiente
+                {t('Siguiente')}
               </Button>
             </nav>
           </TabsContent>

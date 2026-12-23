@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { DialogClose } from '../components/dialog-close';
 import { useEffect, useRef, useState } from 'react';
 import { FACTIONS } from '../../factions';
@@ -103,9 +104,9 @@ export function ConfigDialog({ mode }: { mode: 'local' | 'machine' | 'private' }
   ) {
     return (
       <>
-        <DialogClose label="Cerrar partida privada" className="dialog-corner-close" />
-        <span className="eyebrow">BATALLA EN LÍNEA</span>
-        <h2>Partida privada</h2>
+        <DialogClose label={t('Cerrar partida privada')} className="dialog-corner-close" />
+        <span className="eyebrow">{t('BATALLA EN LÍNEA')}</span>
+        <h2>{t('Partida privada')}</h2>
         <OnlineWaiting />
       </>
     );
@@ -113,19 +114,21 @@ export function ConfigDialog({ mode }: { mode: 'local' | 'machine' | 'private' }
 
   return (
     <>
-      <DialogClose label="Cerrar configuración" className="dialog-corner-close config-close" />
-      <span className="eyebrow">{mode === 'private' ? 'BATALLA EN LÍNEA' : 'NUEVA PARTIDA'}</span>
+      <DialogClose label={t('Cerrar configuración')} className="dialog-corner-close config-close" />
+      <span className="eyebrow">
+        {mode === 'private' ? t('BATALLA EN LÍNEA') : t('NUEVA PARTIDA')}
+      </span>
       <h2>
         {mode === 'private'
-          ? 'Crear partida privada'
+          ? t('Crear partida privada')
           : mode === 'machine'
-            ? 'Individual Vs. Hexfortia'
-            : 'Batalla local'}
+            ? t('Individual Vs. Hexfortia')
+            : t('Batalla local')}
       </h2>
       <div className="match-configuration mt-6 grid gap-6 text-sm">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid min-w-0 content-start gap-2">
-            <label htmlFor="player-faction">Bando</label>
+            <label htmlFor="player-faction">{t('Bando')}</label>
             <GameSelect
               inputId="player-faction"
               value={faction}
@@ -135,7 +138,7 @@ export function ConfigDialog({ mode }: { mode: 'local' | 'machine' | 'private' }
           </div>
           {mode === 'machine' && (
             <div className="grid min-w-0 content-start gap-2">
-              <label htmlFor="ai-difficulty">Nivel</label>
+              <label htmlFor="ai-difficulty">{t('Nivel')}</label>
               <GameSelect
                 inputId="ai-difficulty"
                 options={DIFFICULTY_OPTIONS}
@@ -145,7 +148,7 @@ export function ConfigDialog({ mode }: { mode: 'local' | 'machine' | 'private' }
             </div>
           )}
           <div className="grid min-w-0 content-start gap-2">
-            <label htmlFor="fortress-hp">Puntos de vida de la Fortaleza</label>
+            <label htmlFor="fortress-hp">{t('Puntos de vida de la Fortaleza')}</label>
             <GameSelect
               inputId="fortress-hp"
               options={FORTRESS_HP_OPTIONS}
@@ -156,10 +159,10 @@ export function ConfigDialog({ mode }: { mode: 'local' | 'machine' | 'private' }
         </div>
         {mode !== 'machine' && (
           <fieldset className="m-0 min-w-0 border-0 border-t border-solid border-line p-0 pt-5">
-            <legend className="sr-only">Límites de tiempo</legend>
+            <legend className="sr-only">{t('Límites de tiempo')}</legend>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid min-w-0 gap-2">
-                <label htmlFor="turn-clock-setting">Tiempo por turno</label>
+                <label htmlFor="turn-clock-setting">{t('Tiempo por turno')}</label>
                 <GameSelect
                   inputId="turn-clock-setting"
                   options={TURN_CLOCK_OPTIONS}
@@ -169,7 +172,7 @@ export function ConfigDialog({ mode }: { mode: 'local' | 'machine' | 'private' }
                 />
               </div>
               <div className="grid min-w-0 gap-2">
-                <label htmlFor="match-clock-setting">Tiempo total</label>
+                <label htmlFor="match-clock-setting">{t('Tiempo total')}</label>
                 <GameSelect
                   inputId="match-clock-setting"
                   options={MATCH_CLOCK_OPTIONS}
@@ -180,9 +183,11 @@ export function ConfigDialog({ mode }: { mode: 'local' | 'machine' | 'private' }
               </div>
             </div>
             <p id="clock-description" className="mb-0 mt-3 text-xs leading-relaxed text-muted">
-              Si agotas el tiempo de turno, la IA juega por ti. Si te ocurre {TURN_TIMEOUT_LIMIT}{' '}
-              veces durante la partida, pierdes. El tiempo total es por jugador; agotarlo supone
-              perder la partida. Puedes combinar ambos límites.
+              {t('Si agotas el tiempo de turno, la IA juega por ti. Si te ocurre')}{' '}
+              {TURN_TIMEOUT_LIMIT}{' '}
+              {t(
+                'veces durante la partida, pierdes. El tiempo total es por jugador; agotarlo supone perder la partida. Puedes combinar ambos límites.',
+              )}
             </p>
           </fieldset>
         )}
@@ -190,7 +195,7 @@ export function ConfigDialog({ mode }: { mode: 'local' | 'machine' | 'private' }
           <div className="layout-picker">
             <div className="layout-picker-choice">
               <div className="layout-picker-label">
-                <label htmlFor="initial-layout">Disposición inicial</label>
+                <label htmlFor="initial-layout">{t('Disposición inicial')}</label>
                 <GameSelect
                   inputId="initial-layout"
                   options={INITIAL_LAYOUT_OPTIONS}
@@ -200,7 +205,9 @@ export function ConfigDialog({ mode }: { mode: 'local' | 'machine' | 'private' }
               </div>
             </div>
             <figure className="layout-preview">
-              <figcaption id="layout-preview-title">Vista previa · {layout.name}</figcaption>
+              <figcaption id="layout-preview-title">
+                {t('Vista previa ·')} {t(layout.name)}
+              </figcaption>
               <LayoutPreviewCanvas
                 initialLayout={initialLayout}
                 fortressHp={fortressHp}
@@ -208,15 +215,17 @@ export function ConfigDialog({ mode }: { mode: 'local' | 'machine' | 'private' }
                 faction={faction}
               />
               <p id="layout-preview-orientation">
-                Vista de tu lado del tablero. El rival tiene la formación reflejada.
+                {t('Vista de tu lado del tablero. El rival tiene la formación reflejada.')}
               </p>
             </figure>
             <div className="layout-composition">
-              <h3 data-layout-count>{pieces.length} piezas por bando</h3>
+              <h3 data-layout-count>
+                {pieces.length} {t('piezas por bando')}
+              </h3>
               <dl id="layout-preview-roster" className="layout-roster">
                 {Object.entries(PIECE_NAMES).map(([type, name]) => (
                   <div key={type}>
-                    <dt>{name}</dt>
+                    <dt>{t(name)}</dt>
                     <dd>{pieces.filter((piece) => piece.type === type).length}</dd>
                   </div>
                 ))}
@@ -232,7 +241,7 @@ export function ConfigDialog({ mode }: { mode: 'local' | 'machine' | 'private' }
           disabled={mode === 'private' && snapshot.online.busy}
           onClick={goBack}
         >
-          Volver
+          {t('Volver')}
         </Button>
         <Button
           variant="primary"
@@ -240,7 +249,7 @@ export function ConfigDialog({ mode }: { mode: 'local' | 'machine' | 'private' }
           loading={mode === 'private' && snapshot.online.busy}
           onClick={startMatch}
         >
-          {mode === 'private' ? 'Crear partida privada' : 'Crear partida'}
+          {mode === 'private' ? t('Crear partida privada') : t('Crear partida')}
         </Button>
       </div>
     </>
@@ -254,10 +263,12 @@ export function PrivateJoinDialog() {
   const valid = /^[0-9]{6}$/.test(code);
   return (
     <section className="mt-6" aria-labelledby="private-join-title">
-      <DialogClose label="Cerrar partida privada" className="dialog-corner-close" />
-      <span className="eyebrow">BATALLA EN LÍNEA</span>
-      <h2 id="private-join-title">Unirse a partida privada</h2>
-      <p className="text-sm text-muted">Pide al creador el código numérico de seis cifras.</p>
+      <DialogClose label={t('Cerrar partida privada')} className="dialog-corner-close" />
+      <span className="eyebrow">{t('BATALLA EN LÍNEA')}</span>
+      <h2 id="private-join-title">{t('Unirse a partida privada')}</h2>
+      <p className="text-sm text-muted">
+        {t('Pide al creador el código numérico de seis cifras.')}
+      </p>
       <form
         noValidate
         onSubmit={(event) => {
@@ -266,7 +277,7 @@ export function PrivateJoinDialog() {
           if (valid) commands.joinPrivateMatch(code);
         }}
       >
-        <label htmlFor="private-code">Código de la partida</label>
+        <label htmlFor="private-code">{t('Código de la partida')}</label>
         <div className="mt-2 flex flex-wrap gap-3">
           <Input
             id="private-code"
@@ -282,12 +293,12 @@ export function PrivateJoinDialog() {
             onChange={(event) => setCode(event.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
           />
           <Button type="submit" loading={snapshot.online.busy}>
-            Unirse a partida privada
+            {t('Unirse a partida privada')}
           </Button>
         </div>
         {attempted && !valid && (
           <p id="private-code-error" role="alert" className="text-sm text-danger">
-            Introduce un código de seis cifras.
+            {t('Introduce un código de seis cifras.')}
           </p>
         )}
       </form>
@@ -297,7 +308,7 @@ export function PrivateJoinDialog() {
           disabled={snapshot.online.busy}
           onClick={() => commands.openDialog({ kind: 'online' })}
         >
-          Volver
+          {t('Volver')}
         </Button>
       </div>
     </section>

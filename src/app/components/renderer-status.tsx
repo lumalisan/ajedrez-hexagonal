@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useEffect, useState, type RefObject } from 'react';
 
 /** Keep initialization failures readable even when no graphics context is available. */
@@ -27,7 +28,9 @@ export function RendererStatus({
       role="alert"
       className={`${overlay ? 'absolute inset-x-4 top-1/2 z-10 -translate-y-1/2 ' : ''}rounded-lg border border-amber/50 bg-panel p-4 text-center text-sm text-ink`}
     >
-      No se ha podido mostrar el tablero. Vuelve a cargar la página o prueba con otro navegador.
+      {t(
+        'No se ha podido mostrar el tablero. Vuelve a cargar la página o prueba con otro navegador.',
+      )}
     </p>
   );
 }

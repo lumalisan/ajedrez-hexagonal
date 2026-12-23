@@ -31,7 +31,7 @@ try {
     { width: 1440, height: 900 },
     { width: 390, height: 844 },
   ]) {
-    const context = await browser.newContext({ viewport });
+    const context = await browser.newContext({ locale: 'es-ES', viewport });
     const page = await context.newPage();
     page.on('pageerror', (error) => console.error(error));
     await page.goto('http://127.0.0.1:4176', { waitUntil: 'networkidle' });

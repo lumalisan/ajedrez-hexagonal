@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import {
   actionDestination,
   applyAction,
@@ -116,9 +117,9 @@ export function createRuleDemoScenes(demoId: RuleDemoId): RuleDemoScene[] {
           (step.kamikaze === undefined ||
             ('kamikaze' in candidate && candidate.kamikaze === step.kamikaze)),
       );
-      if (!action) throw new Error('No existe una acción legal para: ' + step.label);
+      if (!action) throw new Error(t('No existe una acción legal para: ') + step.label);
       const scene = {
-        label: step.label,
+        label: t(step.label),
         actorId: step.actorId,
         state,
         action,

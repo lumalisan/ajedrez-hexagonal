@@ -30,7 +30,7 @@ try {
     ['desktop', { width: 1440, height: 900 }],
     ['mobile', { width: 390, height: 844 }],
   ]) {
-    const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
+    const page = await browser.newPage({ locale: 'es-ES', viewport, reducedMotion: 'reduce' });
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto('http://127.0.0.1:4176', { waitUntil: 'networkidle' });
     await page.locator('[data-home-action="achievements"]').click();

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { DialogClose } from '../components/dialog-close';
 import { Button } from '../components/ui/button';
 import { MatchClockNotice } from '../components/match-clock-notice';
@@ -69,16 +70,16 @@ export function RulesDialog({ sectionId }: { sectionId?: string }) {
       onValueChange={(id) => activate(id, false)}
       orientation={horizontal ? 'horizontal' : 'vertical'}
     >
-      <DialogClose label="Cerrar reglas" className="dialog-corner-close rules-close" />
+      <DialogClose label={t('Cerrar reglas')} className="dialog-corner-close rules-close" />
       <aside className="rules-sidebar">
         <div className="rules-heading">
           <div>
-            <h2>Reglas</h2>
+            <h2>{t('Reglas')}</h2>
           </div>
         </div>
-        <p>Selecciona una sección para consultar las reglas de Hexfortia.</p>
+        <p>{t('Selecciona una sección para consultar las reglas de Hexfortia.')}</p>
         <MatchClockNotice />
-        <TabsList className="rules-navigation" aria-label="Secciones del reglamento">
+        <TabsList className="rules-navigation" aria-label={t('Secciones del reglamento')}>
           {RULE_SECTIONS.map((candidate) => {
             return (
               <TabsTrigger
@@ -89,7 +90,7 @@ export function RulesDialog({ sectionId }: { sectionId?: string }) {
                 className={candidate.id === selectedId ? 'active' : undefined}
                 onClick={() => activate(candidate.id)}
               >
-                {candidate.label}
+                {t(candidate.label)}
               </TabsTrigger>
             );
           })}
@@ -110,15 +111,15 @@ export function RulesDialog({ sectionId }: { sectionId?: string }) {
               {active && (
                 <>
                   <RuleArticle section={candidate} />
-                  <nav className="rules-pagination" aria-label="Continuar leyendo las reglas">
+                  <nav className="rules-pagination" aria-label={t('Continuar leyendo las reglas')}>
                     {previous && (
                       <Button size="compact" onClick={() => activate(previous.id)}>
-                        ← {previous.label}
+                        ← {t(previous.label)}
                       </Button>
                     )}
                     {next && (
                       <Button size="compact" onClick={() => activate(next.id)}>
-                        {next.label} →
+                        {t(next.label)} →
                       </Button>
                     )}
                   </nav>
@@ -144,7 +145,7 @@ function RuleArticle({ section }: { section: RuleSection }) {
     return (
       <div className="rules-section rules-fortress-section">
         <div className="rules-copy">
-          <h3 tabIndex={-1}>{section.title}</h3>
+          <h3 tabIndex={-1}>{t(section.title)}</h3>
           <RuleParagraphs paragraphs={section.paragraphs.slice(0, shieldIndex)} />
         </div>
         <UnitReference type="fortress" />
@@ -152,7 +153,7 @@ function RuleArticle({ section }: { section: RuleSection }) {
           <RuleParagraphs paragraphs={section.paragraphs.slice(shieldIndex)} />
         </div>
         <UnitReference type="antiAir" />
-        <RuleDemo demoId="fortaleza" title="Fortaleza y escudo antiaéreo" />
+        <RuleDemo demoId="fortaleza" title={t('Fortaleza y escudo antiaéreo')} />
       </div>
     );
   }
@@ -168,13 +169,15 @@ function RuleArticle({ section }: { section: RuleSection }) {
           <img
             className="story-illustration"
             src={`${import.meta.env.BASE_URL}story/chapter-10.webp`}
-            alt="Dos ejércitos de máquinas cian y ámbar despliegan sus fortalezas en el año 2488."
+            alt={t(
+              'Dos ejércitos de máquinas cian y ámbar despliegan sus fortalezas en el año 2488.',
+            )}
             width="1536"
             height="1024"
             decoding="async"
           />
         )}
-        <h3 tabIndex={-1}>{section.title}</h3>
+        <h3 tabIndex={-1}>{t(section.title)}</h3>
         <RuleParagraphs paragraphs={introductoryParagraphs} />
       </div>
       {RULE_UNIT_APPEARANCES[section.id] && (
@@ -185,7 +188,7 @@ function RuleArticle({ section }: { section: RuleSection }) {
               <figure key={type} className="rule-unit-reference">
                 <img
                   src={`${import.meta.env.BASE_URL}units/${type}.webp`}
-                  alt={appearance.description}
+                  alt={t(appearance.description)}
                   width="768"
                   height="512"
                   loading="lazy"
@@ -197,7 +200,7 @@ function RuleArticle({ section }: { section: RuleSection }) {
         </div>
       )}
       {section.demo ? (
-        <RuleDemo demoId={section.demo} title={section.title} />
+        <RuleDemo demoId={section.demo} title={t(section.title)} />
       ) : section.layoutPreview ? (
         <>
           <RuleLayoutPreview />
@@ -215,7 +218,7 @@ function UnitReference({ type }: { type: 'fortress' | 'antiAir' }) {
     <figure className="rule-unit-reference">
       <img
         src={`${import.meta.env.BASE_URL}units/${type}.webp`}
-        alt={UNIT_APPEARANCE[type].description}
+        alt={t(UNIT_APPEARANCE[type].description)}
         width="768"
         height="512"
         loading="lazy"
@@ -230,12 +233,12 @@ function RuleParagraphs({ paragraphs }: { paragraphs: RuleSection['paragraphs'] 
     typeof paragraph !== 'string' && paragraph.kind === 'table' ? (
       <div key={index} className="rules-table-wrap">
         <table className="rules-table">
-          <caption className="sr-only">{paragraph.text}</caption>
+          <caption className="sr-only">{t(paragraph.text)}</caption>
           <thead>
             <tr>
               {paragraph.columns?.map((column) => (
                 <th key={column} scope="col">
-                  {column}
+                  {t(column)}
                 </th>
               ))}
             </tr>
@@ -246,10 +249,10 @@ function RuleParagraphs({ paragraphs }: { paragraphs: RuleSection['paragraphs'] 
                 {row.map((cell, cellIndex) =>
                   cellIndex === 0 ? (
                     <th key={cellIndex} scope="row">
-                      {cell}
+                      {t(cell)}
                     </th>
                   ) : (
-                    <td key={cellIndex}>{cell}</td>
+                    <td key={cellIndex}>{t(cell)}</td>
                   ),
                 )}
               </tr>
@@ -259,7 +262,7 @@ function RuleParagraphs({ paragraphs }: { paragraphs: RuleSection['paragraphs'] 
       </div>
     ) : typeof paragraph !== 'string' && paragraph.kind === 'heading' ? (
       <h3 key={index} className="rules-peer-heading">
-        {paragraph.text}
+        {t(paragraph.text)}
       </h3>
     ) : (
       <p key={index}>
@@ -282,7 +285,7 @@ function RuleLayoutPreview() {
   const pieces = createInitialPieces(2, initialLayout);
   const army = pieces.filter((piece) => piece.owner === 0);
   const roster = Object.entries(PIECE_NAMES)
-    .map(([type, name]) => `${name}: ${army.filter((piece) => piece.type === type).length}`)
+    .map(([type, name]) => `${t(name)}: ${army.filter((piece) => piece.type === type).length}`)
     .join('; ');
 
   useEffect(() => {
@@ -301,10 +304,10 @@ function RuleLayoutPreview() {
   );
 
   return (
-    <figure className="rule-media rule-layout-preview" aria-label="Disposiciones iniciales">
+    <figure className="rule-media rule-layout-preview" aria-label={t('Disposiciones iniciales')}>
       <div className="mb-3 grid gap-2">
         <label htmlFor="rules-layout-setting" className="font-semibold text-ink">
-          Disposición inicial
+          {t('Disposición inicial')}
         </label>
         <GameSelect
           inputId="rules-layout-setting"
@@ -322,13 +325,13 @@ function RuleLayoutPreview() {
           data-layout={initialLayout}
           data-piece-count={pieces.length}
           role="img"
-          aria-label={`Disposición ${layout.name}: tablero completo de 91 casillas`}
+          aria-label={t`Disposición ${t(layout.name)}: tablero completo de 91 casillas`}
           aria-describedby="rules-layout-caption rules-layout-description rules-layout-roster"
         />
         <RendererStatus canvasRef={canvasRef} overlay />
       </div>
       <figcaption id="rules-layout-caption" className="sr-only">
-        Cian abajo · Ámbar arriba · {army.length} piezas por bando
+        {t('Cian abajo · Ámbar arriba ·')} {army.length} {t('piezas por bando')}
       </figcaption>
       <p
         id="rules-layout-description"
@@ -337,16 +340,19 @@ function RuleLayoutPreview() {
         aria-live="polite"
         aria-atomic="true"
       >
-        {layout.description}
+        {t(layout.description)}
       </p>
       <p id="rules-layout-roster" className="sr-only">
-        Composición de cada bando: {roster}. Las fortalezas tienen dos puntos de vida.
+        {t('Composición de cada bando:')} {roster}
+        {t('. Las fortalezas tienen dos puntos de vida.')}
       </p>
     </figure>
   );
 }
 
 function emphasizedText(text: string, phrases: string[]): ReactNode[] {
+  text = t(text);
+  phrases = phrases.map((phrase) => t(phrase));
   let cursor = 0;
   const nodes: ReactNode[] = [];
   for (const phrase of phrases) {
@@ -377,7 +383,7 @@ function RuleDemo({ demoId, title }: { demoId: RuleDemoId; title: string }) {
   }, [demoId, reducedMotion, highContrast]);
 
   return (
-    <figure className="rule-media rule-demo" aria-label={`Demostración de ${title}`}>
+    <figure className="rule-media rule-demo" aria-label={t`Demostración de ${title}`}>
       <div className="rule-media-stage">
         <canvas ref={canvasRef} className="rule-demo-canvas" />
         <RendererStatus canvasRef={canvasRef} overlay />

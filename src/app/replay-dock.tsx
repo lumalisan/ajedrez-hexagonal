@@ -1,3 +1,4 @@
+import { gameText, t } from '../i18n';
 import { useEffect, useRef } from 'react';
 import type { FloatingPanel } from '../floating-panel';
 import { FloatingPanelWindow } from './components/floating-panel-window';
@@ -16,10 +17,11 @@ export function ReplayDock() {
     };
   }, []);
   if (!record || cursor === null) return null;
-  const description =
+  const description = gameText(
     cursor === 0
-      ? 'Posición inicial'
-      : (state.history.find((entry) => entry.id === state.ply)?.text ?? 'Orden completada.');
+      ? t('Posición inicial')
+      : (state.history.find((entry) => entry.id === state.ply)?.text ?? t('Orden completada.')),
+  );
   return (
     <FloatingPanelWindow
       kind="replay"
@@ -31,7 +33,8 @@ export function ReplayDock() {
       <div className="replay-content">
         <div className="replay-heading">
           <strong>
-            Posición <output data-replay-output>{cursor}</output> de {record.actions.length}
+            {t('Posición de partida')} <output data-replay-output>{cursor}</output> {t('de')}{' '}
+            {record.actions.length}
           </strong>
           <button
             type="button"
@@ -39,7 +42,7 @@ export function ReplayDock() {
             data-export-match
             onClick={commands.exportMatch}
           >
-            Exportar partida
+            {t('Exportar partida')}
           </button>
         </div>
         <p className="replay-description" data-replay-description>
@@ -50,7 +53,7 @@ export function ReplayDock() {
             type="button"
             className="secondary-button"
             data-replay-step="-1"
-            aria-label="Posición anterior"
+            aria-label={t('Posición anterior')}
             disabled={cursor === 0}
             onClick={() => commands.setReplayCursor(cursor - 1)}
           >
@@ -62,15 +65,15 @@ export function ReplayDock() {
             max={record.actions.length}
             value={cursor}
             data-replay-slider
-            aria-label="Posición de la repetición"
-            aria-valuetext={`Posición ${cursor} de ${record.actions.length}. ${description}`}
+            aria-label={t('Posición de la repetición')}
+            aria-valuetext={t`Posición ${cursor} de ${record.actions.length}. ${description}`}
             onChange={(event) => commands.setReplayCursor(Number(event.currentTarget.value))}
           />
           <button
             type="button"
             className="secondary-button"
             data-replay-step="1"
-            aria-label="Posición siguiente"
+            aria-label={t('Posición siguiente')}
             disabled={cursor === record.actions.length}
             onClick={() => commands.setReplayCursor(cursor + 1)}
           >

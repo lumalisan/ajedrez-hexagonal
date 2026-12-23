@@ -1,3 +1,4 @@
+import { locale, t } from '../../i18n';
 import { useEffect, useState } from 'react';
 import {
   levelProgress,
@@ -92,28 +93,28 @@ export function BattleProgressionPanel({
   return (
     <section
       className="battle-progression"
-      aria-label="Progresión de la partida"
+      aria-label={t('Progresión de la partida')}
       data-xp-animation={frame.xp === after && frame.fullLevel === null ? 'complete' : 'running'}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="m-0 text-lg">Tu progreso</h3>
+        <h3 className="m-0 text-lg">{t('Tu progreso')}</h3>
         <strong className="text-accent">+{earned} XP</strong>
       </div>
       <div className="my-3 flex flex-wrap items-baseline justify-between gap-2">
         <strong data-battle-level>
-          Nivel {progress.level} · {progress.category}
+          {t('Nivel')} {progress.level} · {t(progress.category)}
         </strong>
         <span className="text-sm text-muted">
-          {progress.required ? `${current} / ${progress.required} XP` : 'Nivel máximo'}
+          {progress.required ? `${current} / ${progress.required} XP` : t('Nivel máximo')}
         </span>
       </div>
       <div
         role="progressbar"
-        aria-label="Experiencia del nivel"
+        aria-label={t('Experiencia del nivel')}
         aria-valuemin={0}
         aria-valuemax={progress.required || 1}
         aria-valuenow={progress.required ? current : 1}
-        aria-valuetext={`Nivel ${progress.level}, ${current} de ${progress.required} XP`}
+        aria-valuetext={t`Nivel ${progress.level}, ${current} de ${progress.required} XP`}
         className="battle-xp-track"
       >
         <div
@@ -122,26 +123,29 @@ export function BattleProgressionPanel({
           }}
         />
       </div>
-      <p className="my-2 text-sm text-muted">{after.toLocaleString('es-ES')} XP acumulados</p>
+      <p className="my-2 text-sm text-muted">
+        {after.toLocaleString(locale())} {t('XP acumulados')}
+      </p>
       <div aria-live="polite">
         {frame.xp === after && frame.fullLevel === null && gainedLevels > 0 && (
           <p className="my-2 text-sm text-accent">
-            {`¡Has subido ${gainedLevels === 1 ? 'un nivel' : `${gainedLevels} niveles`}! Nivel ${levelProgress(before).level} → ${levelProgress(after).level}.`}
+            {t`¡Has subido ${gainedLevels === 1 ? t('un nivel') : t`${gainedLevels} niveles`}! Nivel ${levelProgress(before).level} → ${levelProgress(after).level}.`}
           </p>
         )}
         {frame.xp === after &&
           frame.fullLevel === null &&
           nextCategory.tier > previousCategory.tier && (
             <p className="my-2 text-sm text-accent" data-category-promotion>
-              ¡Has subido de categoría! {previousCategory.category} → {nextCategory.category}.
+              {t('¡Has subido de categoría!')} {t(previousCategory.category)} →{' '}
+              {t(nextCategory.category)}.
             </p>
           )}
       </div>
       {rewards.length > 0 ? (
-        <ul className="battle-rewards" aria-label="XP obtenida">
+        <ul className="battle-rewards" aria-label={t('XP obtenida')}>
           {rewards.map((reward, index) => (
             <li key={`${reward.label}-${index}`}>
-              <span>{reward.achievementId ? `Logro: ${reward.label}` : reward.label}</span>
+              <span>{reward.achievementId ? t`Logro: ${t(reward.label)}` : t(reward.label)}</span>
               <strong>+{reward.xp} XP</strong>
             </li>
           ))}
@@ -149,21 +153,21 @@ export function BattleProgressionPanel({
       ) : (
         <p className="text-sm text-muted">
           {battle
-            ? 'No has obtenido XP en esta partida.'
-            : 'No hay un desglose de XP disponible para esta partida.'}
+            ? t('No has obtenido XP en esta partida.')
+            : t('No hay un desglose de XP disponible para esta partida.')}
         </p>
       )}
       {achievements.length > 0 && (
         <div className="battle-achievements">
           <h4 className="m-0">
             {achievements.length}{' '}
-            {achievements.length === 1 ? 'logro desbloqueado' : 'logros desbloqueados'}
+            {achievements.length === 1 ? t('logro desbloqueado') : t('logros desbloqueados')}
           </h4>
           <ul className="m-0 mt-2 list-none p-0">
             {achievements.map((entry) => (
               <li key={entry.id}>
-                <strong>{entry.title}</strong>
-                <p className="m-0 text-sm text-muted">{entry.description}</p>
+                <strong>{t(entry.title)}</strong>
+                <p className="m-0 text-sm text-muted">{t(entry.description)}</p>
               </li>
             ))}
           </ul>
@@ -173,7 +177,7 @@ export function BattleProgressionPanel({
         <div className="battle-rating">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <strong>
-              Puntos de clasificación · {mode === 'machine' ? 'Hexfortia' : 'En línea'}
+              {t('Puntos de clasificación ·')} {mode === 'machine' ? 'Hexfortia' : t('En línea')}
             </strong>
             <span className="whitespace-nowrap">
               {rating ? (
@@ -189,14 +193,14 @@ export function BattleProgressionPanel({
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm text-muted">
-              Consulta tu posición en la clasificación compartida.
+              {t('Consulta tu posición en la clasificación compartida.')}
             </span>
             <Button
               variant="ghost"
               size="compact"
               onClick={() => commands.openDialog({ kind: 'ranking' })}
             >
-              Ver clasificación
+              {t('Ver clasificación')}
             </Button>
           </div>
         </div>

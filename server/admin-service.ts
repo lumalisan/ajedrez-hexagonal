@@ -2,6 +2,7 @@ import type { Pool } from 'pg';
 import {
   ADMIN_PERIODS,
   type AdminMatch,
+  type AdminMatchStats,
   type AdminPeriod,
   type AdminTraffic,
   type AdminUser,
@@ -41,6 +42,32 @@ function pageOffset(page: string) {
   return Number(page) * PAGE_SIZE;
 }
 
+const onlineCompletedAt = `coalesce(data #>> '{rankingResult,completedAt}', data #>> '{privateResult,completedAt}',
+             data #>> '{record,updatedAt}')::timestamptz`;
+
+function statisticsRange(period: string, end: number) {
+  if (!(ADMIN_PERIODS as readonly string[]).includes(period))
+    throw new OnlineError('Período no válido.');
+  const hours = durations[period as AdminPeriod];
+  const start = end - hours * HOUR;
+  const previousStart = start - hours * HOUR;
+  const bucketHours = period === '24h' ? 1 : 24;
+  const bucketSeconds = bucketHours * 3600;
+  const iso = (time: number) => new Date(time).toISOString();
+  return {
+    bucketSeconds,
+    range: {
+      start: iso(start),
+      end: iso(end),
+      previousStart: iso(previousStart),
+      buckets: Array.from({ length: hours / bucketHours }, (_, index) => ({
+        start: iso(start + index * bucketHours * HOUR),
+        end: iso(start + (index + 1) * bucketHours * HOUR),
+      })),
+    },
+  };
+}
+
 export class AdminService {
   constructor(
     private readonly pool: Pool,
@@ -58,15 +85,8 @@ export class AdminService {
   }
 
   async traffic(period: string): Promise<AdminTraffic> {
-    if (!(ADMIN_PERIODS as readonly string[]).includes(period))
-      throw new OnlineError('Período no válido.');
-    const hours = durations[period as AdminPeriod];
-    const end = this.now();
-    const start = end - hours * HOUR;
-    const previousStart = start - hours * HOUR;
-    const bucketHours = period === '24h' ? 1 : 24;
-    const bucketSeconds = bucketHours * 3600;
-    const iso = (time: number) => new Date(time).toISOString();
+    const { range, bucketSeconds } = statisticsRange(period, this.now());
+    const { start, previousStart, end } = range;
     const [totals, series, first] = await Promise.all([
       this.pool.query<
         Pick<AdminTraffic, 'sessions' | 'visitors' | 'previousSessions' | 'previousVisitors'>
@@ -76,13 +96,13 @@ export class AdminService {
                 count(*) filter (where started_at < $1)::int as "previousSessions",
                 count(distinct visitor_id) filter (where started_at < $1)::int as "previousVisitors"
          from hexfortia.site_sessions where started_at >= $2 and started_at < $3`,
-        [iso(start), iso(previousStart), iso(end)],
+        [start, previousStart, end],
       ),
       this.pool.query<{ bucket: number; sessions: number }>(
         `select floor(extract(epoch from (started_at - $1::timestamptz)) / $3)::int as bucket,
                 count(*)::int as sessions
          from hexfortia.site_sessions where started_at >= $1 and started_at < $2 group by 1`,
-        [iso(start), iso(end), bucketSeconds],
+        [start, end, bucketSeconds],
       ),
       this.pool.query<{ firstObservedAt: string | null }>(
         'select min(started_at) as "firstObservedAt" from hexfortia.site_sessions',
@@ -92,14 +112,71 @@ export class AdminService {
     return {
       ...totals.rows[0]!,
       ...first.rows[0]!,
-      start: iso(start),
-      end: iso(end),
-      previousStart: iso(previousStart),
-      buckets: Array.from({ length: hours / bucketHours }, (_, index) => ({
-        start: iso(start + index * bucketHours * HOUR),
-        end: iso(start + (index + 1) * bucketHours * HOUR),
+      ...range,
+      buckets: range.buckets.map((bucket, index) => ({
+        ...bucket,
         sessions: counts.get(index) ?? 0,
       })),
+    };
+  }
+
+  async matchStats(period: string): Promise<AdminMatchStats> {
+    const { range, bucketSeconds } = statisticsRange(period, this.now());
+    const { rows } = await this.pool.query<{
+      bucket: number;
+      owner: string;
+      opponent: string | null;
+      matches: number;
+    }>(
+      `with games as (
+        select ${onlineCompletedAt} as completed_at,
+          player_ids[1] as owner, player_ids[2]::text as opponent
+        from hexfortia.matches where settled
+        union all
+        select completed_at, user_id,
+          case when not coalesce(
+            (data #> '{record,config,participants}') @> '[{"kind":"machine"}]'::jsonb,
+            (data->'participants') @> '["Hexfortia"]'::jsonb, false
+          ) then 'guest' end
+        from hexfortia.account_match_archive
+      )
+      select greatest(-1, floor(extract(epoch from (completed_at - $1::timestamptz)) / $4)::int) as bucket,
+        owner, opponent, count(*)::int as matches
+      from games where completed_at >= $2 and completed_at < $3
+      group by 1, 2, 3`,
+      [range.start, range.previousStart, range.end, bucketSeconds],
+    );
+    const first = await this.pool.query<{ firstObservedAt: string | null }>(
+      `select least(
+        (select min(${onlineCompletedAt}) from hexfortia.matches where settled),
+        (select min(completed_at) from hexfortia.account_match_archive)
+      ) as "firstObservedAt"`,
+    );
+    const current = new Set<string>();
+    const previous = new Set<string>();
+    const buckets = range.buckets.map((bucket) => ({ ...bucket, matches: 0 }));
+    let matches = 0;
+    let previousMatches = 0;
+    for (const row of rows) {
+      const players = row.bucket < 0 ? previous : current;
+      players.add(row.owner);
+      if (row.opponent) {
+        players.add(row.opponent === 'guest' ? `guest:${row.owner}` : row.opponent);
+      }
+      if (row.bucket < 0) previousMatches += row.matches;
+      else {
+        matches += row.matches;
+        buckets[row.bucket]!.matches += row.matches;
+      }
+    }
+    return {
+      ...range,
+      ...first.rows[0]!,
+      matches,
+      previousMatches,
+      players: current.size,
+      previousPlayers: previous.size,
+      buckets,
     };
   }
 
@@ -140,8 +217,7 @@ export class AdminService {
     }>(
       `select * from (
          select 'online:' || id as id, 'online' as mode,
-           coalesce(data #>> '{rankingResult,completedAt}', data #>> '{privateResult,completedAt}',
-             data #>> '{record,updatedAt}')::timestamptz
+           ${onlineCompletedAt}
              as "completedAt", null::jsonb as entry, data->'record' as record
          from hexfortia.matches where settled
          union all

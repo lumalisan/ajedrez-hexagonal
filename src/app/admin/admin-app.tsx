@@ -1,3 +1,4 @@
+import { gameText, t } from '../../i18n';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ADMIN_AUTH_STORAGE_KEY, adminSupabase } from '../../supabase-client';
 import { Button } from '../components/ui/button';
@@ -42,7 +43,7 @@ export function AdminApp() {
   }, []);
 
   useEffect(() => {
-    document.title = 'Administración · Hexfortia';
+    document.title = t('Administración · Hexfortia');
     const controller = new AbortController();
     void (async () => {
       try {
@@ -60,7 +61,9 @@ export function AdminApp() {
       } catch (cause) {
         if (!controller.signal.aborted) {
           await closeSession(
-            cause instanceof AdminRequestError ? cause.message : 'No se pudo recuperar la sesión.',
+            cause instanceof AdminRequestError
+              ? cause.message
+              : t('No se pudo recuperar la sesión.'),
           );
         }
       }
@@ -76,18 +79,18 @@ export function AdminApp() {
     const values = new FormData(event.currentTarget);
     try {
       const sdk = await adminSupabase();
-      if (!sdk) throw new Error('El acceso de administración necesita configurar Supabase.');
+      if (!sdk) throw new Error(t('El acceso de administración necesita configurar Supabase.'));
       const { data, error } = await sdk.auth.signInWithPassword({
         email: String(values.get('email')).trim(),
         password: String(values.get('password')),
       });
       if (error || !data.session)
-        throw new Error('No se pudo iniciar sesión. Revisa el correo y la contraseña.');
+        throw new Error(t('No se pudo iniciar sesión. Revisa el correo y la contraseña.'));
       await adminRequest({ view: 'session' });
       setAccountId(data.session.user.id);
       setAccess('allowed');
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : 'No se pudo iniciar sesión.';
+      const message = cause instanceof Error ? cause.message : t('No se pudo iniciar sesión.');
       if (cause instanceof AdminRequestError) await closeSession(message);
       else setError(message);
     } finally {
@@ -110,13 +113,13 @@ export function AdminApp() {
             <img src="/brand/hexfortia-vehicles-192.png" width="36" height="36" alt="" />
             <span>Hexfortia</span>
           </div>
-          <h1 id="admin-login-title">Administración</h1>
+          <h1 id="admin-login-title">{t('Administración')}</h1>
           {access === 'checking' ? (
-            <p role="status">Comprobando sesión…</p>
+            <p role="status">{t('Comprobando sesión…')}</p>
           ) : (
             <form className="admin-login-form" onSubmit={(event) => void signIn(event)}>
               <div>
-                <label htmlFor="admin-email">Correo electrónico</label>
+                <label htmlFor="admin-email">{t('Correo electrónico')}</label>
                 <Input
                   id="admin-email"
                   name="email"
@@ -126,7 +129,7 @@ export function AdminApp() {
                 />
               </div>
               <div>
-                <label htmlFor="admin-password">Contraseña</label>
+                <label htmlFor="admin-password">{t('Contraseña')}</label>
                 <Input
                   id="admin-password"
                   name="password"
@@ -137,11 +140,11 @@ export function AdminApp() {
               </div>
               {error && (
                 <p className="admin-error" role="alert">
-                  {error}
+                  {gameText(error)}
                 </p>
               )}
               <Button type="submit" variant="primary" loading={busy}>
-                Iniciar sesión
+                {t('Iniciar sesión')}
               </Button>
             </form>
           )}
@@ -152,16 +155,16 @@ export function AdminApp() {
   return (
     <div className="admin-layout">
       <a className="admin-skip" href="#admin-content">
-        Saltar al contenido
+        {t('Saltar al contenido')}
       </a>
       <aside className="admin-sidebar">
         <div className="admin-brand">
           <img src="/brand/hexfortia-vehicles-192.png" width="36" height="36" alt="" />
           <span>
-            Hexfortia<small>Administración</small>
+            Hexfortia<small>{t('Administración')}</small>
           </span>
         </div>
-        <nav aria-label="Administración">
+        <nav aria-label={t('Administración')}>
           {sections.map(({ id, label }) => (
             <Button
               key={id}
@@ -169,22 +172,22 @@ export function AdminApp() {
               aria-current={id === section ? 'page' : undefined}
               onClick={() => setSection(id)}
             >
-              {label}
+              {t(label)}
             </Button>
           ))}
         </nav>
         <Button variant="ghost" className="admin-signout" onClick={() => void closeSession()}>
-          Cerrar sesión
+          {t('Cerrar sesión')}
         </Button>
       </aside>
       <main className="admin-content" id="admin-content" tabIndex={-1}>
-        <h1>{active.label}</h1>
+        <h1>{t(active.label)}</h1>
         {section === 'statistics' && <AdminStatistics onAuthFailure={onAuthFailure} />}
         {section === 'users' && (
           <AdminUsers
             onAuthFailure={onAuthFailure}
             accountId={accountId}
-            onAccountDeleted={() => void closeSession('La cuenta se ha eliminado.')}
+            onAccountDeleted={() => void closeSession(t('La cuenta se ha eliminado.'))}
           />
         )}
         {section === 'history' && <AdminHistory onAuthFailure={onAuthFailure} />}

@@ -196,6 +196,8 @@ export async function createOnlineApp(options: {
         return { ok: true };
       case 'traffic':
         return admin.traffic(period);
+      case 'matchStats':
+        return admin.matchStats(period);
       case 'users':
         return admin.users(sort, direction, page);
       case 'profile':

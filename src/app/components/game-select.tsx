@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import {
   Children,
   cloneElement,
@@ -108,14 +109,14 @@ function liveMessages<Value extends string | number>(): AriaLiveMessages<
   return {
     guidance: ({ context }) =>
       context === 'menu'
-        ? 'Usa las flechas para recorrer las opciones, Intro para elegir y Escape para cerrar.'
-        : 'Pulsa las flechas para abrir las opciones.',
+        ? t('Usa las flechas para recorrer las opciones, Intro para elegir y Escape para cerrar.')
+        : t('Pulsa las flechas para abrir las opciones.'),
     onChange: ({ label, action }) =>
       action === 'select-option' || action === 'initial-input-focus'
-        ? `${label}, seleccionado.`
+        ? t`${label}, seleccionado.`
         : '',
     onFocus: ({ label, isSelected, options, focused }) =>
-      `${label}${isSelected ? ', seleccionado' : ''}. Opción ${options.indexOf(focused) + 1} de ${options.length}.`,
+      t`${label}${isSelected ? t(', seleccionado') : ''}. Opción ${options.indexOf(focused) + 1} de ${options.length}.`,
     onFilter: ({ resultsMessage }) => resultsMessage,
   };
 }
@@ -144,6 +145,7 @@ export function GameSelect<Value extends string | number>({
           classNamePrefix="game-select"
           options={options}
           value={options.find((option) => option.value === value) ?? null}
+          getOptionLabel={(option) => t(option.label)}
           getOptionValue={(option) => String(option.value)}
           onChange={(option) => {
             if (option) onChange(option.value);
@@ -182,13 +184,13 @@ export function GameSelect<Value extends string | number>({
           classNames={selectClasses<Value>()}
           styles={selectStyles<Value>()}
           theme={(theme) => ({ ...theme, spacing: { ...theme.spacing, controlHeight: 44 } })}
-          placeholder="Selecciona una opción"
-          noOptionsMessage={() => 'No hay opciones disponibles'}
-          screenReaderStatus={({ count }) => `${count} opciones disponibles.`}
+          placeholder={t('Selecciona una opción')}
+          noOptionsMessage={() => t('No hay opciones disponibles')}
+          screenReaderStatus={({ count }) => t`${count} opciones disponibles.`}
           ariaLiveMessages={liveMessages<Value>()}
           formatOptionLabel={(option, meta) => (
             <span className="flex min-w-0 items-center justify-between gap-3">
-              <span className="min-w-0">{option.label}</span>
+              <span className="min-w-0">{t(option.label)}</span>
               {meta.context === 'menu' && (
                 <span className="w-4 shrink-0 text-amber" aria-hidden="true">
                   {meta.selectValue.some((selected) => selected.value === option.value) ? '✓' : ''}

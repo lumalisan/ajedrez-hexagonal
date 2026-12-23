@@ -1,38 +1,59 @@
+import { locale, t } from '../../i18n';
 import { useEffect, useId, useRef, useState } from 'react';
-import { ADMIN_PERIODS, type AdminPeriod, type AdminTraffic } from '../../admin-contracts';
+import {
+  ADMIN_PERIODS,
+  type AdminPeriod,
+  type AdminMatchStats,
+  type AdminTraffic,
+} from '../../admin-contracts';
+import { Button } from '../components/ui/button';
 import { GameSelect } from '../components/game-select';
 import { AdminDataState } from './admin-data-view';
 import { adminDate, adminNumber, useAdminData, type AuthFailure } from './admin-data';
 
-const labels = ['Últimas 24 horas', ...[7, 14, 30, 90, 365].map((days) => `Últimos ${days} días`)];
+const labels = ['Últimas 24 horas', ...[7, 14, 30, 90, 365].map((days) => t`Últimos ${days} días`)];
 const periods = ADMIN_PERIODS.map((value, index) => ({ value, label: labels[index] }));
-const shortDate = new Intl.DateTimeFormat('es-ES', {
+const shortDate = new Intl.DateTimeFormat(locale(), {
   day: 'numeric',
   month: 'short',
   timeZone: 'Europe/Madrid',
 });
-const shortTime = new Intl.DateTimeFormat('es-ES', {
+const shortTime = new Intl.DateTimeFormat(locale(), {
   hour: '2-digit',
   minute: '2-digit',
   timeZone: 'Europe/Madrid',
 });
-const signedPercent = new Intl.NumberFormat('es-ES', {
+const signedPercent = new Intl.NumberFormat(locale(), {
   style: 'percent',
   signDisplay: 'exceptZero',
   maximumFractionDigits: 1,
 });
 
 export function AdminStatistics({ onAuthFailure }: { onAuthFailure: AuthFailure }) {
+  const [view, setView] = useState<'traffic' | 'matchStats'>('traffic');
   const [period, setPeriod] = useState<AdminPeriod>('30d');
-  const { data, error, reload } = useAdminData<AdminTraffic>(
-    'view=traffic&period=' + period,
+  const { data, error, reload } = useAdminData<AdminTraffic | AdminMatchStats>(
+    'view=' + view + '&period=' + period,
     onAuthFailure,
   );
   return (
     <>
+      <div role="group" aria-label={t('Estadísticas')} className="mb-5 flex flex-wrap gap-2">
+        {(['traffic', 'matchStats'] as const).map((id) => (
+          <Button
+            key={id}
+            size="compact"
+            variant={view === id ? 'primary' : 'ghost'}
+            aria-pressed={view === id}
+            onClick={() => setView(id)}
+          >
+            {id === 'traffic' ? t('Visitas') : t('Partidas jugadas')}
+          </Button>
+        ))}
+      </div>
       <div className="admin-range">
         <div>
-          <label htmlFor="admin-period">Período</label>
+          <label htmlFor="admin-period">{t('Período')}</label>
           <GameSelect
             inputId="admin-period"
             options={periods}
@@ -44,14 +65,14 @@ export function AdminStatistics({ onAuthFailure }: { onAuthFailure: AuthFailure 
           <div className="admin-range-dates">
             <strong>{adminDate.formatRange(new Date(data.start), new Date(data.end))}</strong>
             <span>
-              Período anterior ·{' '}
+              {t('Período anterior ·')}{' '}
               {adminDate.formatRange(new Date(data.previousStart), new Date(data.start))}
             </span>
           </div>
         )}
       </div>
       {data ? (
-        <TrafficReport data={data} hourly={period === '24h'} />
+        <StatisticsReport data={data} hourly={period === '24h'} />
       ) : (
         <AdminDataState error={error} reload={reload} />
       )}
@@ -59,36 +80,62 @@ export function AdminStatistics({ onAuthFailure }: { onAuthFailure: AuthFailure 
   );
 }
 
-function TrafficReport({ data, hourly }: { data: AdminTraffic; hourly: boolean }) {
+function StatisticsReport({
+  data,
+  hourly,
+}: {
+  data: AdminTraffic | AdminMatchStats;
+  hourly: boolean;
+}) {
+  const games = 'matches' in data;
   const firstObserved = data.firstObservedAt ? new Date(data.firstObservedAt) : null;
   const comparable = Boolean(firstObserved && firstObserved <= new Date(data.previousStart));
   return (
     <>
       <dl className="admin-metrics">
         <Metric
-          label="Sesiones del sitio"
-          value={data.sessions}
-          previous={data.previousSessions}
+          label={games ? t('Partidas jugadas') : t('Sesiones del sitio')}
+          value={games ? data.matches : data.sessions}
+          previous={games ? data.previousMatches : data.previousSessions}
           comparable={comparable}
         />
         <Metric
-          label="Visitantes únicos"
-          value={data.visitors}
-          previous={data.previousVisitors}
+          label={games ? t('Jugadores únicos') : t('Visitantes únicos')}
+          value={games ? data.players : data.visitors}
+          previous={games ? data.previousPlayers : data.previousVisitors}
           comparable={comparable}
         />
       </dl>
       {!comparable && (
         <p className="admin-coverage">
           {firstObserved
-            ? `Primer registro el ${adminDate.format(firstObserved)}. La comparación porcentual estará disponible cuando haya datos para ambos períodos completos.`
-            : 'Todavía no se han registrado visitas.'}
+            ? t`Primer registro el ${adminDate.format(firstObserved)}. La comparación porcentual estará disponible cuando haya datos para ambos períodos completos.`
+            : games
+              ? t('Todavía no se han registrado partidas.')
+              : t('Todavía no se han registrado visitas.')}
         </p>
       )}
-      <TrafficChart buckets={data.buckets} hourly={hourly} />
+      <StatisticsChart
+        label={games ? t('Partidas') : t('Sesiones')}
+        buckets={data.buckets.map((bucket) => ({
+          start: bucket.start,
+          end: bucket.end,
+          count: 'matches' in bucket ? bucket.matches : bucket.sessions,
+        }))}
+        hourly={hourly}
+      />
       <p className="admin-footnote">
-        Se cuentan las visitas de quienes aceptaron la medición. Un visitante único corresponde a un
-        navegador. Una nueva sesión empieza tras 30 minutos sin actividad. Horario de Madrid.
+        {games ? (
+          t(
+            'Se cuentan las partidas terminadas en línea y las sincronizadas con la cuenta. Cada cuenta tiene un único invitado local. Hexfortia queda fuera del recuento de jugadores. Horario de Madrid.',
+          )
+        ) : (
+          <>
+            {t(
+              'Se cuentan las visitas de quienes aceptaron la medición. Un visitante único corresponde a un navegador. Una nueva sesión empieza tras 30 minutos sin actividad. Horario de Madrid.',
+            )}
+          </>
+        )}
       </p>
     </>
   );
@@ -114,21 +161,31 @@ function Metric({
         {comparable && (
           <span data-change={difference === null ? undefined : Math.sign(difference)}>
             {difference === null && value > 0
-              ? 'Sin base porcentual'
+              ? t('Sin base porcentual')
               : signedPercent.format(difference ?? 0)}
           </span>
         )}
       </dd>
-      <dd className="admin-previous">{adminNumber.format(previous)} en el período anterior</dd>
+      <dd className="admin-previous">
+        {adminNumber.format(previous)} {t('en el período anterior')}
+      </dd>
     </div>
   );
 }
 
-function TrafficChart({ buckets, hourly }: { buckets: AdminTraffic['buckets']; hourly: boolean }) {
+function StatisticsChart({
+  buckets,
+  hourly,
+  label,
+}: {
+  buckets: { start: string; end: string; count: number }[];
+  hourly: boolean;
+  label: string;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const title = useId();
   const [point, setPoint] = useState<number>();
-  const interval = Math.max(1, Math.ceil(Math.max(...buckets.map(({ sessions }) => sessions)) / 4));
+  const interval = Math.max(1, Math.ceil(Math.max(...buckets.map(({ count }) => count)) / 4));
   const top = 4 * interval;
   const formatter = hourly ? shortTime : shortDate;
   useEffect(() => {
@@ -148,9 +205,9 @@ function TrafficChart({ buckets, hourly }: { buckets: AdminTraffic['buckets']; h
       const x = (i: number) => 2 + ((width - 4) * i) / (buckets.length - 1);
       const y = (n: number) => 2 + (height - 4) * (1 - n / top);
       context.beginPath();
-      buckets.forEach(({ sessions }, i) => {
-        if (i === 0) context.moveTo(x(i), y(sessions));
-        else context.lineTo(x(i), y(sessions));
+      buckets.forEach(({ count }, i) => {
+        if (i === 0) context.moveTo(x(i), y(count));
+        else context.lineTo(x(i), y(count));
       });
       context.strokeStyle = color;
       context.lineWidth = 2;
@@ -171,7 +228,9 @@ function TrafficChart({ buckets, hourly }: { buckets: AdminTraffic['buckets']; h
   const selected = point === undefined ? undefined : buckets[point];
   return (
     <section className="admin-chart" aria-labelledby={title}>
-      <h2 id={title}>Sesiones a lo largo del tiempo</h2>
+      <h2 id={title}>
+        {label} {t('a lo largo del tiempo')}
+      </h2>
       <div className="admin-plot" aria-hidden="true">
         <div className="admin-y-axis">
           {[4, 3, 2, 1, 0].map((i) => (
@@ -196,8 +255,8 @@ function TrafficChart({ buckets, hourly }: { buckets: AdminTraffic['buckets']; h
           <canvas ref={canvas} />
           {selected && (
             <div className="admin-chart-tooltip">
-              {formatter.format(new Date(selected.start))} · {adminNumber.format(selected.sessions)}{' '}
-              sesiones
+              {formatter.format(new Date(selected.start))} · {adminNumber.format(selected.count)}{' '}
+              {label.toLowerCase()}
             </div>
           )}
         </div>
@@ -209,25 +268,25 @@ function TrafficChart({ buckets, hourly }: { buckets: AdminTraffic['buckets']; h
         </div>
       </div>
       <details className="admin-chart-data">
-        <summary>Ver datos del gráfico</summary>
+        <summary>{t('Ver datos del gráfico')}</summary>
         <div
           className="admin-table-scroll"
           role="region"
-          aria-label="Datos del gráfico"
+          aria-label={t('Datos del gráfico')}
           tabIndex={0}
         >
           <table className="admin-table">
             <thead>
               <tr>
-                <th scope="col">Intervalo</th>
-                <th scope="col">Sesiones</th>
+                <th scope="col">{t('Intervalo')}</th>
+                <th scope="col">{label}</th>
               </tr>
             </thead>
             <tbody>
-              {buckets.map(({ start, end, sessions }) => (
+              {buckets.map(({ start, end, count }) => (
                 <tr key={start}>
                   <th scope="row">{adminDate.formatRange(new Date(start), new Date(end))}</th>
-                  <td>{adminNumber.format(sessions)}</td>
+                  <td>{adminNumber.format(count)}</td>
                 </tr>
               ))}
             </tbody>

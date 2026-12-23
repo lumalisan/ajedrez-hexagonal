@@ -1,3 +1,4 @@
+import { getLanguage, gameText, locale, playerName, t } from '../i18n';
 import { useCallback, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { FACTIONS, participantColor, participantLabel, participantName } from '../factions';
 import { sameAction } from '../action-identity';
@@ -131,7 +132,7 @@ function FortressStatus({ player }: { player: Player }) {
       ? { kind: 'human' as const, name: snapshot.profile.name, faction: 'expansionist' as const }
       : { kind: 'machine' as const, name: 'Hexfortia' }
     : snapshot.matchConfig?.participants[player];
-  const name = participantLabel(participant, PLAYER_NAMES[player]);
+  const name = participantLabel(participant, t(PLAYER_NAMES[player]), t);
   return (
     <div
       className={`fortress-status player-${faction}`}
@@ -147,15 +148,15 @@ function FortressStatus({ player }: { player: Player }) {
       <div className="faction-identity">
         <FactionMark player={player} />
         <strong title={name}>
-          <span>{participant?.name ?? PLAYER_NAMES[player]}</span>
-          {participant?.faction && <small>{FACTIONS[participant.faction].name}</small>}
+          <span>{participant ? playerName(participant.name) : t(PLAYER_NAMES[player])}</span>
+          {participant?.faction && <small>{t(FACTIONS[participant.faction].name)}</small>}
         </strong>
       </div>
       <div className="faction-vitals">
         <span
           className="hp"
           role="img"
-          aria-label={`Fortaleza de ${name}: ${hp} de ${maximum} puntos de vida`}
+          aria-label={t`Fortaleza de ${name}: ${hp} de ${maximum} puntos de vida`}
         >
           {Array.from({ length: maximum }, (_, index) => (
             <i key={index} className={hp > index ? 'active' : ''} aria-hidden="true">
@@ -169,16 +170,16 @@ function FortressStatus({ player }: { player: Player }) {
           <ClockTime
             id={`${faction}-clock`}
             remainingMs={clock.remainingMs[player]}
-            label={`Tiempo total de ${name}`}
+            label={t`Tiempo total de ${name}`}
             active={clock.activePlayer === player && clock.status === 'running'}
           />
         )}
         {turnTimeouts > 0 && (
           <small
             className="turn-timeouts"
-            title={`Turnos agotados de ${name}. Al llegar a ${TURN_TIMEOUT_LIMIT}, pierdes la partida.`}
+            title={t`Turnos agotados de ${name}. Al llegar a ${TURN_TIMEOUT_LIMIT}, pierdes la partida.`}
           >
-            Agotados {turnTimeouts}/{TURN_TIMEOUT_LIMIT}
+            {t('Agotados')} {turnTimeouts}/{TURN_TIMEOUT_LIMIT}
           </small>
         )}
       </div>
@@ -190,7 +191,9 @@ export function MatchStatus() {
   const { snapshot } = useGame();
   const { state, activeScenario, scenarioProgress } = snapshot;
   const clock = snapshot.matchRecord?.clock;
-  const turnName = participantName(snapshot.matchConfig?.participants[state.activePlayer]);
+  const turnName = playerName(
+    participantName(snapshot.matchConfig?.participants[state.activePlayer]),
+  );
   return (
     <div className="match-status" aria-live="polite">
       <FortressStatus player={0} />
@@ -206,12 +209,13 @@ export function MatchStatus() {
       >
         {state.outcome ? (
           <>
-            <span>PARTIDA FINALIZADA</span>
+            <span>{t('PARTIDA FINALIZADA')}</span>
             <strong>
               {state.outcome.type === 'win'
-                ? participantName(snapshot.matchConfig?.participants[state.outcome.winner]) +
-                  ' gana'
-                : outcomeText(state.outcome)}
+                ? playerName(
+                    participantName(snapshot.matchConfig?.participants[state.outcome.winner]),
+                  ) + t(' gana')
+                : gameText(outcomeText(state.outcome))}
             </strong>
           </>
         ) : (
@@ -219,16 +223,20 @@ export function MatchStatus() {
             <span>
               {snapshot.tutorial
                 ? 'TUTORIAL'
-                : `TURNO ${Math.floor((state.ply + (state.passedTurnCount ?? 0)) / 2) + 1}`}
+                : t`TURNO ${Math.floor((state.ply + (state.passedTurnCount ?? 0)) / 2) + 1}`}
             </span>
             <strong>
-              {snapshot.tutorial ? `Práctica con ${snapshot.profile.name}` : `Turno de ${turnName}`}
+              {snapshot.tutorial
+                ? t`Práctica con ${snapshot.profile.name}`
+                : t`Turno de ${turnName}`}
             </strong>
             {activeScenario && (
               <small>
-                {scenarioLessonAt(activeScenario, state.ply - activeScenario.initialState.ply)}
+                {gameText(
+                  scenarioLessonAt(activeScenario, state.ply - activeScenario.initialState.ply),
+                )}
                 {scenarioProgress?.remainingPlies != null &&
-                  ` · quedan ${scenarioProgress.remainingPlies}`}
+                  t` · quedan ${scenarioProgress.remainingPlies}`}
               </small>
             )}
           </>
@@ -237,7 +245,7 @@ export function MatchStatus() {
           <ClockTime
             id="turn-clock"
             remainingMs={clock.turnRemainingMs}
-            label={`Turno de ${participantName(snapshot.matchConfig?.participants[clock.activePlayer])}`}
+            label={t`Turno de ${playerName(participantName(snapshot.matchConfig?.participants[clock.activePlayer]))}`}
             active={clock.status === 'running'}
           />
         )}
@@ -252,45 +260,61 @@ export function SelectionSummary() {
   const { state, pendingAction, mode, selectedId, isMachineTurn } = snapshot;
   const piece = selectedId ? getPiece(state, selectedId) : undefined;
   const text = state.outcome
-    ? outcomeText(
-        state.outcome,
-        state.outcome.type === 'win'
-          ? participantName(snapshot.matchConfig?.participants[state.outcome.winner])
-          : undefined,
+    ? gameText(
+        outcomeText(
+          state.outcome,
+          state.outcome.type === 'win'
+            ? playerName(participantName(snapshot.matchConfig?.participants[state.outcome.winner]))
+            : undefined,
+        ),
       )
     : snapshot.gameMode === 'online' && snapshot.online.busy
-      ? 'Enviando solicitud al servidor…'
+      ? t('Enviando solicitud al servidor…')
       : snapshot.gameMode === 'online' &&
           snapshot.online.state.status === 'playing' &&
           snapshot.online.state.player !== state.activePlayer
-        ? 'Turno del rival. Esperando su siguiente orden…'
+        ? t('Turno del rival. Esperando su siguiente orden…')
         : pendingAction
-          ? 'Confirma la acción en el panel de mando.'
+          ? t('Confirma la acción en el panel de mando.')
           : mode.kind === 'rotate' || mode.kind === 'orient' || mode.kind === 'transform'
-            ? 'Elige un rumbo en la brújula del panel de mando.'
+            ? t('Elige un rumbo en la brújula del panel de mando.')
             : mode.kind === 'pieceChoice'
-              ? 'Casilla apilada. Elige una unidad en el panel de mando.'
+              ? t('Casilla apilada. Elige una unidad en el panel de mando.')
               : mode.kind === 'actionChoice'
-                ? 'Elige una acción en el panel de mando.'
+                ? t('Elige una acción en el panel de mando.')
                 : isMachineTurn
-                  ? 'La máquina está calculando su siguiente orden. Puedes inspeccionar las unidades.'
+                  ? t(
+                      'La máquina está calculando su siguiente orden. Puedes inspeccionar las unidades.',
+                    )
                   : piece
                     ? piece.owner === state.activePlayer
-                      ? selectedUnitInstruction(piece)
-                      : `${PIECE_NAMES[piece.type]} de ${PLAYER_NAMES[piece.owner]}. Selecciona una unidad propia para jugar.`
-                    : `Turno de ${participantName(snapshot.matchConfig?.participants[state.activePlayer])}. Selecciona una unidad propia.`;
+                      ? gameText(selectedUnitInstruction(piece))
+                      : t`${t(PIECE_NAMES[piece.type])} de ${t(PLAYER_NAMES[piece.owner])}. Selecciona una unidad propia para jugar.`
+                    : t`Turno de ${playerName(participantName(snapshot.matchConfig?.participants[state.activePlayer]))}. Selecciona una unidad propia.`;
   return (
     <div id="selection-summary" className="selection-summary">
-      {snapshot.tutorial ? TUTORIAL_STEPS[snapshot.tutorial.stepIndex]?.instruction : text}
+      {snapshot.tutorial ? t(TUTORIAL_STEPS[snapshot.tutorial.stepIndex]?.instruction ?? '') : text}
     </div>
   );
 }
 
 function directionName(direction: Direction, player: Player): string {
-  return DIRECTION_NAMES[((direction + (player === 0 ? 3 : 0)) % 6) as Direction];
+  return t(DIRECTION_NAMES[((direction + (player === 0 ? 3 : 0)) % 6) as Direction]);
 }
 
 function pieceMonogram(piece: Piece): string {
+  if (getLanguage() === 'en')
+    return {
+      soldier: 'R',
+      capturer: 'C',
+      medium: 'T',
+      long: 'ML',
+      fast: 'RM',
+      drone: 'D',
+      airplane: 'F',
+      antiAir: 'AA',
+      fortress: 'FT',
+    }[piece.type];
   return {
     soldier: 'S',
     capturer: 'C',
@@ -311,19 +335,19 @@ function PieceCard({ piece }: { piece?: Piece }) {
   if (piece.type === 'soldier' || piece.type === 'airplane')
     detail = (
       <span>
-        Orientación <strong>{directionName(piece.facing, snapshot.viewPlayer)}</strong>
+        {t('Orientación')} <strong>{directionName(piece.facing, snapshot.viewPlayer)}</strong>
       </span>
     );
   else if (piece.type === 'medium')
     detail = (
       <span>
-        Cañón <strong>{directionName(piece.cannon, snapshot.viewPlayer)}</strong>
+        {t('Cañón')} <strong>{directionName(piece.cannon, snapshot.viewPlayer)}</strong>
       </span>
     );
   else if (piece.type === 'fortress')
     detail = (
       <span>
-        Integridad{' '}
+        {t('Integridad')}{' '}
         <strong>
           {piece.hp}/{fortressMaximumHp(snapshot, piece.owner)} HP
         </strong>
@@ -336,11 +360,11 @@ function PieceCard({ piece }: { piece?: Piece }) {
         <div className="piece-monogram" aria-hidden="true">
           {pieceMonogram(piece)}
         </div>
-        <h2>{PIECE_NAMES[piece.type]}</h2>
+        <h2>{t(PIECE_NAMES[piece.type])}</h2>
       </div>
       <div className="piece-stats">
         <span>
-          Coordenadas{' '}
+          {t('Coordenadas')}{' '}
           <strong>
             {signed(piece.position.q)}, {signed(piece.position.r)}
           </strong>
@@ -348,7 +372,7 @@ function PieceCard({ piece }: { piece?: Piece }) {
         {detail}
         {piece.type === 'long' && (
           <span>
-            Misiles <strong>{piece.missilesRemaining ?? 2}/2</strong>
+            {t('Misiles')} <strong>{piece.missilesRemaining ?? 2}/2</strong>
           </span>
         )}
       </div>
@@ -375,12 +399,12 @@ function DirectionCompass({
   const { step, restricted, guided, transformDirectionAllowed } = useTutorialControls();
   const highlighted = selected ?? current;
   const centerLabel =
-    selected !== null ? 'SELECCIONADA' : current !== null ? 'ACTUAL' : 'ELIGE RUMBO';
+    selected !== null ? t('SELECCIONADA') : current !== null ? t('ACTUAL') : t('ELIGE RUMBO');
   return (
     <div
       className={`hex-compass ${compact ? 'compact' : ''}`}
       role="group"
-      aria-label="Brújula de seis direcciones"
+      aria-label={t('Brújula de seis direcciones')}
     >
       <div className="compass-frame" aria-hidden="true" />
       <div className="compass-center" aria-hidden="true">
@@ -393,7 +417,7 @@ function DirectionCompass({
         const direction = ((viewDirection + (snapshot.viewPlayer === 0 ? 3 : 0)) % 6) as Direction;
         const isCurrent = current === direction;
         const active = selected === direction;
-        const label = DIRECTION_NAMES[viewDirection];
+        const label = t(DIRECTION_NAMES[viewDirection]);
         return (
           <button
             key={direction}
@@ -410,7 +434,7 @@ function DirectionCompass({
             data-tutorial-highlight={
               guided && step?.direction === direction && selected !== direction ? true : undefined
             }
-            aria-label={`${label}${isCurrent ? ', orientación actual' : ''}`}
+            aria-label={`${label}${isCurrent ? t(', orientación actual') : ''}`}
             aria-pressed={active || isCurrent}
             onClick={() => onDirection(direction)}
           >
@@ -442,11 +466,11 @@ function DirectionPanel({
   return (
     <div className="control-section direction-section">
       <h3>{title}</h3>
-      <p>Elige un rumbo en la brújula.</p>
+      <p>{t('Elige un rumbo en la brújula.')}</p>
       <DirectionCompass {...props} />
       {children}
       <button type="button" className="text-button cancel-mode" onClick={commands.cancelDraft}>
-        Volver
+        {t('Volver')}
       </button>
     </div>
   );
@@ -473,15 +497,15 @@ function ActionChoice({ action, index }: { action: GameAction; index: number }) 
   const target = targetId ? getPiece(state, targetId) : undefined;
   const destination = actionDestination(state, action);
   const occupancy = destination ? occupancyAt(state, destination) : undefined;
-  let label = target && isAirPiece(target) ? 'AIRE' : 'SUELO';
-  let detail = target ? PIECE_NAMES[target.type] : 'Objetivo';
+  let label = target && isAirPiece(target) ? t('AIRE') : t('SUELO');
+  let detail = target ? t(PIECE_NAMES[target.type]) : t('Objetivo');
   if (action.kind === 'move' && action.kamikaze) {
     const victim = target ?? occupancy?.air ?? occupancy?.ground;
     label = 'KAMIKAZE';
-    detail = `Destruir ${victim ? PIECE_NAMES[victim.type] : 'objetivo'}`;
+    detail = t`Destruir ${victim ? t(PIECE_NAMES[victim.type]) : t('objetivo')}`;
   } else if (actor?.type === 'airplane' && action.kind === 'move' && occupancy?.ground) {
-    label = 'SOBREVUELO';
-    detail = `Quedar sobre ${PIECE_NAMES[occupancy.ground.type]}`;
+    label = t('SOBREVUELO');
+    detail = t`Quedar sobre ${t(PIECE_NAMES[occupancy.ground.type])}`;
   } else if (
     actor &&
     !isAirPiece(actor) &&
@@ -490,11 +514,11 @@ function ActionChoice({ action, index }: { action: GameAction; index: number }) 
     occupancy.air.owner !== actor.owner
   ) {
     const attack = target?.id === occupancy.air.id;
-    label = attack ? 'ATAQUE' : 'MOVIMIENTO';
-    detail = attack ? 'Destruir Caza' : 'Quedar bajo Caza';
+    label = attack ? t('ATAQUE') : t('MOVIMIENTO');
+    detail = attack ? t('Destruir Caza') : t('Quedar bajo Caza');
   } else if (action.kind === 'shoot') {
-    label = 'DISPARO';
-    detail = `Atacar ${target ? PIECE_NAMES[target.type] : 'objetivo'}`;
+    label = t('DISPARO');
+    detail = t`Atacar ${target ? t(PIECE_NAMES[target.type]) : t('objetivo')}`;
   }
   return (
     <button
@@ -517,8 +541,8 @@ function ActionControls({ piece, legalActions }: { piece?: Piece; legalActions: 
   if (mode.kind === 'pieceChoice')
     return (
       <div className="control-section">
-        <h2>Casilla apilada</h2>
-        <p>Selecciona capa para inspeccionar.</p>
+        <h2>{t('Casilla apilada')}</h2>
+        <p>{t('Selecciona capa para inspeccionar.')}</p>
         <div className="choice-list">
           {mode.pieceIds.map((id) => {
             const candidate = getPiece(state, id);
@@ -530,8 +554,8 @@ function ActionControls({ piece, legalActions }: { piece?: Piece; legalActions: 
                   data-piece-choice={id}
                   onClick={() => commands.selectPiece(id)}
                 >
-                  <span>{isAirPiece(candidate) ? 'AIRE' : 'SUELO'}</span>
-                  <strong>{PIECE_NAMES[candidate.type]}</strong>
+                  <span>{isAirPiece(candidate) ? t('AIRE') : t('SUELO')}</span>
+                  <strong>{t(PIECE_NAMES[candidate.type])}</strong>
                 </button>
               )
             );
@@ -544,16 +568,16 @@ function ActionControls({ piece, legalActions }: { piece?: Piece; legalActions: 
       snapshot.isMachineTurn && (
         <div className="control-section machine-wait">
           <span className="thinking-pulse" aria-hidden="true" />
-          <strong>Máquina pensando</strong>
+          <strong>{t('Máquina pensando')}</strong>
           <p>
             {machineSearch
-              ? `Profundidad ${machineSearch.completedDepth}/${machineSearch.requestedDepth} · ${machineSearch.nodes.toLocaleString('es-ES')} posiciones`
-              : 'Evaluando el frente, la seguridad y las amenazas tácticas.'}
+              ? t`Profundidad ${machineSearch.completedDepth}/${machineSearch.requestedDepth} · ${machineSearch.nodes.toLocaleString(locale())} posiciones`
+              : t('Evaluando el frente, la seguridad y las amenazas tácticas.')}
           </p>
           <div
             className="ai-progress"
             role="progressbar"
-            aria-label="Progreso de cálculo"
+            aria-label={t('Progreso de cálculo')}
             aria-valuemin={0}
             aria-valuemax={machineSearch?.requestedDepth ?? 1}
             aria-valuenow={machineSearch?.completedDepth ?? 0}
@@ -574,15 +598,15 @@ function ActionControls({ piece, legalActions }: { piece?: Piece; legalActions: 
   if (mode.kind === 'actionChoice')
     return (
       <div className="control-section">
-        <h3>Elegir maniobra</h3>
-        <p>Esta casilla admite varias órdenes.</p>
+        <h3>{t('Elegir maniobra')}</h3>
+        <p>{t('Esta casilla admite varias órdenes.')}</p>
         <div className="choice-list">
           {mode.actions.map((action, index) => (
             <ActionChoice key={index} action={action} index={index} />
           ))}
         </div>
         <button className="text-button cancel-mode" type="button" onClick={commands.cancelDraft}>
-          Volver
+          {t('Volver')}
         </button>
       </div>
     );
@@ -597,7 +621,7 @@ function ActionControls({ piece, legalActions }: { piece?: Piece; legalActions: 
           : null;
     return (
       <DirectionPanel
-        title={mode.kind === 'rotate' ? 'Cambiar orientación' : 'Orientar cañón'}
+        title={mode.kind === 'rotate' ? t('Cambiar orientación') : t('Orientar cañón')}
         current={current}
         selected={selected}
         dataName="direction-order"
@@ -623,7 +647,7 @@ function ActionControls({ piece, legalActions }: { piece?: Piece; legalActions: 
     );
     return (
       <DirectionPanel
-        title="Convertir en asaltador"
+        title={t('Convertir en asaltador')}
         current={null}
         selected={mode.facing}
         dataName="transform-facing"
@@ -638,7 +662,7 @@ function ActionControls({ piece, legalActions }: { piece?: Piece; legalActions: 
               disabled={!actionAllowed(attackAbove)}
               onClick={() => commands.prepareAction(attackAbove)}
             >
-              Atacar aeronave superior
+              {t('Atacar aeronave superior')}
             </button>
           </div>
         )}
@@ -654,10 +678,11 @@ function ActionControls({ piece, legalActions }: { piece?: Piece; legalActions: 
   )
     return (
       <div className="control-section muted-section">
-        <strong>{snapshot.isMachineTurn ? 'Vista de inspección' : 'Vista rival'}</strong>
+        <strong>{snapshot.isMachineTurn ? t('Vista de inspección') : t('Vista rival')}</strong>
         <p>
-          Los marcadores muestran sus desplazamientos y ataques potenciales. No puedes ejecutar esas
-          órdenes.
+          {t(
+            'Los marcadores muestran sus desplazamientos y ataques potenciales. No puedes ejecutar esas órdenes.',
+          )}
         </p>
       </div>
     );
@@ -684,7 +709,7 @@ function ActionControls({ piece, legalActions }: { piece?: Piece; legalActions: 
           data-tutorial-highlight={guided && step?.mode === 'rotate' ? true : undefined}
           onClick={() => commands.setMode({ kind: 'rotate' })}
         >
-          Cambiar orientación
+          {t('Cambiar orientación')}
         </button>
       )}
       {legalActions.some((action) => action.kind === 'orient') && (
@@ -695,7 +720,7 @@ function ActionControls({ piece, legalActions }: { piece?: Piece; legalActions: 
           data-tutorial-highlight={guided && step?.mode === 'orient' ? true : undefined}
           onClick={() => commands.setMode({ kind: 'orient' })}
         >
-          Orientar cañón
+          {t('Orientar cañón')}
         </button>
       )}
       {above && (
@@ -708,7 +733,7 @@ function ActionControls({ piece, legalActions }: { piece?: Piece; legalActions: 
           }
           onClick={() => commands.prepareAction(above)}
         >
-          Atacar aeronave superior
+          {t('Atacar aeronave superior')}
         </button>
       )}
       {below && (
@@ -721,7 +746,7 @@ function ActionControls({ piece, legalActions }: { piece?: Piece; legalActions: 
           }
           onClick={() => commands.prepareAction(below)}
         >
-          Atacar unidad inferior
+          {t('Atacar unidad inferior')}
         </button>
       )}
       {captureAbove && target && (
@@ -734,7 +759,7 @@ function ActionControls({ piece, legalActions }: { piece?: Piece; legalActions: 
           }
           onClick={() => commands.prepareAction(captureAbove)}
         >
-          {captureAboveCommandLabel(target.type)}
+          {gameText(captureAboveCommandLabel(target.type))}
         </button>
       )}
       {legalActions.some((action) => action.kind === 'transform') && (
@@ -746,7 +771,7 @@ function ActionControls({ piece, legalActions }: { piece?: Piece; legalActions: 
           data-tutorial-highlight={guided && modeAllowed('transform') ? true : undefined}
           onClick={() => commands.setMode({ kind: 'transform', facing: null })}
         >
-          Convertir en asaltador
+          {t('Convertir en asaltador')}
         </button>
       )}
     </div>
@@ -766,13 +791,13 @@ function PendingCard({ piece, legalActions }: { piece?: Piece; legalActions: Gam
       {action && (
         <>
           <div className="pending-label">
-            <span>ORDEN PREPARADA</span>
+            <span>{t('ORDEN PREPARADA')}</span>
             <i />
           </div>
-          <strong>{describeAction(state, action)}</strong>
+          <strong>{gameText(describeAction(state, action))}</strong>
           {piece?.type === 'medium' && action.kind === 'move' && (
             <div className="inline-direction">
-              <span>Cañón tras mover</span>
+              <span>{t('Cañón tras mover')}</span>
               <DirectionCompass
                 current={null}
                 selected={cannon}
@@ -794,16 +819,17 @@ function PendingCard({ piece, legalActions }: { piece?: Piece; legalActions: Gam
             <p className="transform-warning">
               <WarningIcon className="transform-warning-icon" />
               <span>
-                Para realizar un desplazamiento o ataque como asaltador en este mismo turno,
-                selecciona la casilla de destino
+                {t(
+                  'Para realizar un desplazamiento o ataque como asaltador en este mismo turno, selecciona la casilla de destino',
+                )}
                 {legalActions.some(
                   (candidate) =>
                     candidate.kind === 'transform' &&
                     candidate.facing === action.facing &&
                     !candidate.to &&
                     Boolean(candidate.attackAboveId),
-                ) && ' o utiliza la opción «Atacar aeronave superior»'}{' '}
-                antes de confirmar.
+                ) && t(' o utiliza la opción «Atacar aeronave superior»')}{' '}
+                {t('antes de confirmar.')}
               </span>
             </p>
           )}
@@ -815,7 +841,7 @@ function PendingCard({ piece, legalActions }: { piece?: Piece; legalActions: Gam
               disabled={animating || online.busy}
               onClick={commands.cancelDraft}
             >
-              Cancelar
+              {t('Cancelar')}
             </button>
             <button
               type="button"
@@ -830,7 +856,7 @@ function PendingCard({ piece, legalActions }: { piece?: Piece; legalActions: Gam
               }
               onClick={() => void commands.commitPending()}
             >
-              Confirmar acción
+              {t('Confirmar acción')}
             </button>
           </div>
         </>
@@ -856,7 +882,7 @@ export function CommandPanel() {
   const closePanel = useCallback(() => {
     commands.clearSelection();
     document.getElementById('game-canvas')?.focus({ preventScroll: true });
-    commands.announce('Panel de mando cerrado. Unidad deseleccionada.');
+    commands.announce(t('Panel de mando cerrado. Unidad deseleccionada.'));
   }, [commands]);
   useLayoutEffect(() => {
     floatingRef.current?.reveal();
@@ -903,7 +929,7 @@ export function CommandPanel() {
         <div id="action-controls" className="action-controls">
           <fieldset
             disabled={snapshot.online.busy}
-            aria-label="Órdenes de la unidad"
+            aria-label={t('Órdenes de la unidad')}
             aria-busy={snapshot.online.busy || undefined}
             className="m-0 min-w-0 border-0 p-0"
           >
@@ -941,11 +967,11 @@ export function BattleLog() {
               className={`player-${entry.player === 0 ? 'blue' : 'amber'}`}
             >
               <span>{entry.id}</span>
-              <p>{entry.text}</p>
+              <p>{gameText(entry.text)}</p>
             </li>
           ))
         ) : (
-          <li className="empty-log">Todavía no hay órdenes ejecutadas.</li>
+          <li className="empty-log">{t('Todavía no hay órdenes ejecutadas.')}</li>
         )}
       </ol>
     </FloatingPanelWindow>
@@ -957,14 +983,14 @@ export function ScreenReaderBoard() {
   const { state, selectedId, visibleActions, focusedHex, viewPlayer, firingRange } = snapshot;
   const inspected = selectedId ? getPiece(state, selectedId) : undefined;
   const actionLabel =
-    inspected?.owner !== state.activePlayer ? 'Amenazas potenciales' : 'Acciones legales';
+    inspected?.owner !== state.activePlayer ? t('Amenazas potenciales') : t('Acciones legales');
   const ranges = new Set(firingRange.map(hexKey));
   return (
     <div
       id="sr-board"
       className="sr-only"
       role="rowgroup"
-      aria-label="Representación textual del tablero"
+      aria-label={t('Representación textual del tablero')}
     >
       {Array.from({ length: 11 }, (_, row) => {
         const r = row - 5;
@@ -977,16 +1003,16 @@ export function ScreenReaderBoard() {
               const occupancy = occupancyAt(state, hex);
               const pieces = [occupancy.ground, occupancy.air]
                 .filter((piece): piece is Piece => Boolean(piece))
-                .map((piece) => pieceAccessibleLabel(state, piece, viewPlayer));
+                .map((piece) => pieceAccessibleLabel(state, piece, viewPlayer, t));
               const legal = [
                 ...new Set(
                   actionsAtHex(state, visibleActions, hex).map((action) =>
-                    describeAction(state, action),
+                    gameText(describeAction(state, action)),
                   ),
                 ),
               ];
-              const rangeLabel = ranges.has(hexKey(hex)) ? '. Alcance potencial de disparo' : '';
-              const label = `${pieces.length ? pieces.join('. ') : `Casilla ${q}, ${r}, vacía`}${rangeLabel}${legal.length ? `. ${actionLabel}: ${legal.join('; ')}` : ''}`;
+              const rangeLabel = ranges.has(hexKey(hex)) ? t('. Alcance potencial de disparo') : '';
+              const label = `${pieces.length ? pieces.join('. ') : t`Casilla ${q}, ${r}, vacía`}${rangeLabel}${legal.length ? `. ${actionLabel}: ${legal.join('; ')}` : ''}`;
               return (
                 <div
                   key={q}

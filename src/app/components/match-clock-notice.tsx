@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useGame } from '../game-context';
 
 /** Informational dialogs do not pause a timed match. */
@@ -11,7 +12,7 @@ export function MatchClockNotice() {
   if (!running) return null;
   return (
     <p className="match-clock-notice" role="status">
-      El reloj de la partida sigue en marcha mientras consultas esta ventana.
+      {t('El reloj de la partida sigue en marcha mientras consultas esta ventana.')}
     </p>
   );
 }

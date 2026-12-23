@@ -1,3 +1,4 @@
+import { gameText, t } from '../i18n';
 import { MenuIcon } from './components/menu-icon';
 import { BoardCanvas } from './board-canvas';
 import { useGame } from './game-context';
@@ -19,7 +20,7 @@ function Header() {
   const { state, activeScenario, replayCursor, gameMode, canOfferDraw, canResign } = snapshot;
   return (
     <header className="topbar" inert={snapshot.homeView !== null}>
-      <div className="brand" role="img" aria-label="Hexfortia: estrategia hexagonal">
+      <div className="brand" role="img" aria-label={t('Hexfortia: estrategia hexagonal')}>
         <img src="/brand/hexfortia-vehicles-192.png" alt="" width="38" height="38" />
         <div>
           <strong>Hexfortia</strong>
@@ -32,8 +33,8 @@ function Header() {
           className="icon-button"
           id="settings-button"
           type="button"
-          aria-label="Abrir ajustes"
-          title="Ajustes"
+          aria-label={t('Abrir ajustes')}
+          title={t('Ajustes')}
           onClick={() => commands.openDialog({ kind: 'settings' })}
         >
           <SettingsIcon />
@@ -42,8 +43,8 @@ function Header() {
           className="icon-button"
           id="help-button"
           type="button"
-          aria-label="Abrir reglas"
-          title="Reglas"
+          aria-label={t('Abrir reglas')}
+          title={t('Reglas')}
           onClick={() => commands.openDialog({ kind: 'rules' })}
         >
           <MenuIcon kind="rules" />
@@ -52,8 +53,8 @@ function Header() {
           className="icon-button"
           id="blockade-button"
           type="button"
-          aria-label="Proponer tablas"
-          title="Proponer tablas"
+          aria-label={t('Proponer tablas')}
+          title={t('Proponer tablas')}
           disabled={!canOfferDraw}
           hidden={gameMode === 'machine' || Boolean(activeScenario) || Boolean(snapshot.tutorial)}
           onClick={() => commands.openDialog({ kind: 'draw-offer' })}
@@ -69,8 +70,8 @@ function Header() {
             className="icon-button"
             id="resign-button"
             type="button"
-            aria-label="Rendirse"
-            title="Rendirse"
+            aria-label={t('Rendirse')}
+            title={t('Rendirse')}
             disabled={!canResign}
             onClick={() => commands.openDialog({ kind: 'resign' })}
           >
@@ -94,16 +95,16 @@ function Header() {
             }
           >
             {snapshot.tutorial
-              ? 'Abandonar tutorial'
+              ? t('Abandonar tutorial')
               : replayCursor !== null
-                ? 'Abandonar repetición'
+                ? t('Abandonar repetición')
                 : state.outcome
-                  ? 'Volver al inicio'
+                  ? t('Volver al inicio')
                   : gameMode === 'online'
-                    ? 'Rendirse y salir'
+                    ? t('Rendirse y salir')
                     : activeScenario
-                      ? 'Salir del ejercicio'
-                      : 'Guardar y salir'}
+                      ? t('Salir del ejercicio')
+                      : t('Guardar y salir')}
           </button>
         </div>
       </div>
@@ -132,19 +133,19 @@ function BoardToolbar() {
   return (
     <div className="board-toolbar">
       <SelectionSummary />
-      <div className="zoom-controls" aria-label="Controles del tablero">
+      <div className="zoom-controls" aria-label={t('Controles del tablero')}>
         <div
           id="history-controls"
           className="history-controls"
           role="group"
-          aria-label="Historial de órdenes"
+          aria-label={t('Historial de órdenes')}
           hidden={!historyVisible}
         >
           <button
             type="button"
             id="undo-action"
-            aria-label="Deshacer última orden"
-            title="Deshacer última orden"
+            aria-label={t('Deshacer última orden')}
+            title={t('Deshacer última orden')}
             disabled={!historyVisible || animating || !canUndo}
             onClick={commands.undo}
           >
@@ -155,8 +156,8 @@ function BoardToolbar() {
           <button
             type="button"
             id="redo-action"
-            aria-label="Rehacer última orden"
-            title="Rehacer última orden"
+            aria-label={t('Rehacer última orden')}
+            title={t('Rehacer última orden')}
             disabled={!historyVisible || animating || !canRedo}
             onClick={commands.redo}
           >
@@ -170,8 +171,8 @@ function BoardToolbar() {
           id="replay-button"
           data-open-replay
           hidden={Boolean(snapshot.tutorial)}
-          aria-label={replayCursor === null ? 'Ver repetición' : 'Cerrar repetición'}
-          title={replayCursor === null ? 'Ver repetición' : 'Cerrar repetición'}
+          aria-label={replayCursor === null ? t('Ver repetición') : t('Cerrar repetición')}
+          title={replayCursor === null ? t('Ver repetición') : t('Cerrar repetición')}
           aria-expanded={replayCursor !== null}
           disabled={
             !matchRecord ||
@@ -193,22 +194,22 @@ function BoardToolbar() {
           type="button"
           id="log-toggle"
           hidden={Boolean(snapshot.tutorial)}
-          aria-label={logOpen ? 'Ocultar registro de batalla' : 'Mostrar registro de batalla'}
+          aria-label={logOpen ? t('Ocultar registro de batalla') : t('Mostrar registro de batalla')}
           aria-controls="battle-log-panel"
           aria-expanded={logOpen}
           aria-pressed={logOpen}
-          title={logOpen ? 'Ocultar registro de batalla' : 'Registro de batalla'}
+          title={logOpen ? t('Ocultar registro de batalla') : t('Registro de batalla')}
           onClick={toggleLog}
         >
           <svg className="toolbar-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 3h14v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 0v18M10 7h6m-6 5h6m-6 5h4" />
           </svg>
         </button>
-        <div className="view-controls" role="group" aria-label="Vista del tablero">
+        <div className="view-controls" role="group" aria-label={t('Vista del tablero')}>
           <button
             type="button"
             id="zoom-out"
-            aria-label="Alejar"
+            aria-label={t('Alejar')}
             onClick={() => commands.zoomBy(1 / 1.16)}
           >
             −
@@ -216,7 +217,7 @@ function BoardToolbar() {
           <button
             type="button"
             id="reset-view"
-            aria-label="Centrar tablero"
+            aria-label={t('Centrar tablero')}
             onClick={commands.resetView}
           >
             ◎
@@ -224,7 +225,7 @@ function BoardToolbar() {
           <button
             type="button"
             id="zoom-in"
-            aria-label="Acercar"
+            aria-label={t('Acercar')}
             onClick={() => commands.zoomBy(1.16)}
           >
             +
@@ -237,29 +238,29 @@ function BoardToolbar() {
 
 function BoardLegend() {
   return (
-    <div className="legend" aria-label="Leyenda del tablero">
+    <div className="legend" aria-label={t('Leyenda del tablero')}>
       <span>
         <i className="legend-dot move" />
-        Movimiento
+        {t('Movimiento')}
       </span>
       <span>
         <i className="legend-dot attack" />
-        Ataque
+        {t('Ataque')}
       </span>
       <span>
         <i className="legend-dot range" />
-        Alcance
+        {t('Alcance')}
       </span>
       <span>
         <svg className="legend-net" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false">
           <path d="M0 0 0-10M0 0 7-7M0 0 10 0M0 0 7 7M0 0 0 10M0 0-7 7M0 0-10 0M0 0-7-7" />
           <path d="M0-3Q1.4-2.5 2.2-2.2Q2.5-1.4 3 0Q2.5 1.4 2.2 2.2Q1.4 2.5 0 3Q-1.4 2.5-2.2 2.2Q-2.5 1.4-3 0Q-2.5-1.4-2.2-2.2Q-1.4-2.5 0-3ZM0-6Q2.8-5 4.4-4.4Q5-2.8 6 0Q5 2.8 4.4 4.4Q2.8 5 0 6Q-2.8 5-4.4 4.4Q-5 2.8-6 0Q-5-2.8-4.4-4.4Q-2.8-5 0-6ZM0-10Q4.6-8.2 7-7Q8.2-4.6 10 0Q8.2 4.6 7 7Q4.6 8.2 0 10Q-4.6 8.2-7 7Q-8.2 4.6-10 0Q-8.2-4.6-7-7Q-4.6-8.2 0-10Z" />
         </svg>
-        Conversión
+        {t('Conversión')}
       </span>
       <span>
         <WarningIcon className="legend-danger" />
-        Intercepción
+        {t('Intercepción')}
       </span>
     </div>
   );
@@ -281,20 +282,24 @@ function OnlineConnectionNotice() {
     >
       <div className="min-w-0 flex-1 basis-60">
         <p className="m-0 break-words">
-          {online.error ?? 'Partida en pausa. Esperando la respuesta a tu propuesta de tablas.'}
+          {online.error
+            ? gameText(online.error)
+            : t('Partida en pausa. Esperando la respuesta a tu propuesta de tablas.')}
         </p>
         {offered && online.secondsRemaining != null && (
           <p role="timer" aria-live="off" className="mb-0 mt-1 text-muted tabular-nums">
-            Tiempo restante · {online.secondsRemaining} s
+            {t('Tiempo restante ·')} {online.secondsRemaining} s
           </p>
         )}
         {online.error && snapshot.matchRecord?.clock?.status === 'running' && (
-          <p className="mb-0 mt-1 text-muted">Los relojes siguen corriendo en el servidor.</p>
+          <p className="mb-0 mt-1 text-muted">
+            {t('Los relojes siguen corriendo en el servidor.')}
+          </p>
         )}
       </div>
       {online.error && (
         <Button size="compact" disabled={online.busy} onClick={commands.resumeOnline}>
-          Reintentar conexión
+          {t('Reintentar conexión')}
         </Button>
       )}
     </div>
@@ -312,7 +317,7 @@ export function GameShell() {
       <HomeScreen />
       <Header />
       <main className="game-layout" inert={homeView !== null}>
-        <section className="board-stage" aria-label="Tablero de juego">
+        <section className="board-stage" aria-label={t('Tablero de juego')}>
           <div hidden={homeView !== null}>
             <OnlineConnectionNotice />
             <BoardToolbar />
@@ -329,7 +334,7 @@ export function GameShell() {
         <ScreenReaderBoard />
       </main>
       <div id="announcer" className="sr-only" aria-live="assertive">
-        <span key={snapshot.announcementId}>{snapshot.announcement}</span>
+        <span key={snapshot.announcementId}>{gameText(snapshot.announcement)}</span>
       </div>
     </div>
   );

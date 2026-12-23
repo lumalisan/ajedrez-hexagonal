@@ -114,6 +114,7 @@ try {
     const contexts = await Promise.all(
       [0, 1].map(async () => {
         const context = await browser.newContext({
+          locale: 'es-ES',
           viewport,
           reducedMotion: name === 'mobile' ? 'reduce' : 'no-preference',
           isMobile: name === 'mobile',

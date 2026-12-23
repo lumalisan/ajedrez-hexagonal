@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { STORY_CHAPTERS } from '../../story-content';
 import { useGame } from '../game-context';
@@ -59,15 +60,18 @@ export function StoryDialog() {
       onValueChange={(id) => activate(id, false)}
       orientation={horizontal ? 'horizontal' : 'vertical'}
     >
-      <DialogClose label="Cerrar historia" className="dialog-corner-close rules-close" />
+      <DialogClose label={t('Cerrar historia')} className="dialog-corner-close rules-close" />
       <aside className="rules-sidebar">
         <div className="rules-heading story-heading">
           <div>
-            <h2>El origen de Hexfortia</h2>
+            <h2>{t('El origen de Hexfortia')}</h2>
           </div>
         </div>
-        <p>Selecciona un capítulo para descubrir la historia del juego.</p>
-        <TabsList className="rules-navigation" aria-label="Capítulos de El origen de Hexfortia">
+        <p>{t('Selecciona un capítulo para descubrir la historia del juego.')}</p>
+        <TabsList
+          className="rules-navigation"
+          aria-label={t('Capítulos de El origen de Hexfortia')}
+        >
           {STORY_CHAPTERS.map((chapter) => (
             <TabsTrigger
               key={chapter.id}
@@ -77,7 +81,7 @@ export function StoryDialog() {
               className={chapter.id === selectedId ? 'active' : undefined}
               onClick={() => activate(chapter.id)}
             >
-              {chapter.title}
+              {t(chapter.title)}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -97,21 +101,21 @@ export function StoryDialog() {
               {active && (
                 <article className="rules-copy">
                   <span className="rules-kicker">
-                    Capítulo {index + 1} de {STORY_CHAPTERS.length}
+                    {t('Capítulo')} {index + 1} {t('de')} {STORY_CHAPTERS.length}
                   </span>
                   <img
                     className="story-illustration"
                     src={`${import.meta.env.BASE_URL}story/${chapter.id}.webp`}
-                    alt={STORY_ILLUSTRATIONS[index]}
+                    alt={t(STORY_ILLUSTRATIONS[index])}
                     width="1536"
                     height="1024"
                     decoding="async"
                   />
-                  <h3 tabIndex={-1}>{chapter.title}</h3>
+                  <h3 tabIndex={-1}>{t(chapter.title)}</h3>
                   {chapter.paragraphs.map((runs, paragraphIndex) => (
                     <p key={paragraphIndex}>
                       {runs.map((run, runIndex) => {
-                        const text = run.italic ? <em>{run.text}</em> : run.text;
+                        const text = run.italic ? <em>{t(run.text)}</em> : t(run.text);
                         return run.bold ? (
                           <strong key={runIndex}>{text}</strong>
                         ) : (
@@ -120,10 +124,10 @@ export function StoryDialog() {
                       })}
                     </p>
                   ))}
-                  <nav className="story-pagination" aria-label="Lectura de la historia">
+                  <nav className="story-pagination" aria-label={t('Lectura de la historia')}>
                     {index > 0 && (
                       <Button onClick={() => activate(STORY_CHAPTERS[index - 1].id)}>
-                        ← Capítulo anterior
+                        {t('← Capítulo anterior')}
                       </Button>
                     )}
                     <Button
@@ -136,8 +140,8 @@ export function StoryDialog() {
                       }}
                     >
                       {index < STORY_CHAPTERS.length - 1
-                        ? 'Capítulo siguiente →'
-                        : 'Volver al menú'}
+                        ? t('Capítulo siguiente →')
+                        : t('Volver al menú')}
                     </Button>
                   </nav>
                 </article>

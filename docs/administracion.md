@@ -38,10 +38,16 @@ modificar datos. Evita ejecutar la función de borrado como prueba.
 ## Qué datos aparecen
 
 - Estadísticas empieza en 30 días. Compara dos períodos consecutivos de igual duración y
-  guarda una visita por sesión del navegador. La medición empieza al activar el panel y solo
+  conserva el período seleccionado al cambiar de subapartado.
+- Visitas guarda una visita por sesión del navegador. La medición empieza al activar el panel y solo
   incluye a quienes la aceptaron en la portada. Los porcentajes aparecen cuando hay cobertura
   para ambos períodos. El registro de visitas guarda el identificador del navegador, la fecha
   de la visita y la cuenta asociada si se conoce. [Guía de medición de audiencia de la AEPD](https://www.aepd.es/guias/guia-cookies-analiticas-externas.pdf).
+- Partidas jugadas cuenta por fecha de finalización cada partida del historial central, tanto
+  en línea como local o contra Hexfortia. Cada cuenta suma un jugador por período aunque juegue
+  en varias modalidades. Si juega en local, suma además un invitado único.
+  Hexfortia no suma jugadores. El gráfico muestra partidas por hora en las últimas 24 horas
+  y por día en los demás períodos.
 - La tabla de usuarios cuenta las sesiones que pudieron asociarse a su cuenta y las partidas
   terminadas en el servidor o registradas en el historial o progreso sincronizado.
 - El historial importa las entradas disponibles en los guardados actuales y conserva las que se

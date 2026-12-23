@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { UserProfile } from '../../user-profile';
 import { levelProgress } from '../../progression';
 
@@ -21,7 +22,7 @@ export function ProfileAvatar({ profile, xp }: { profile: UserProfile; xp: numbe
     <span
       className={`profile-avatar profile-${profile.color}`}
       role="img"
-      aria-label={`Emblema ${category}, ${tier + 1} ${tier === 0 ? 'estrella' : 'estrellas'}`}
+      aria-label={t`Emblema ${t(category)}, ${tier + 1} ${tier === 0 ? t('estrella') : t('estrellas')}`}
     >
       <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         <path d="M3 24 13.5 6h21L45 24 34.5 42h-21Z" />

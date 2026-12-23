@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import {
   createContext,
   useContext,
@@ -96,7 +97,7 @@ export function VisitProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  if (enabled === null && !preference) return <p role="status">Cargando Hexfortia…</p>;
+  if (enabled === null && !preference) return <p role="status">{t('Cargando Hexfortia…')}</p>;
   return (
     <VisitContext.Provider value={enabled ? { preference, choose } : null}>
       {children}
@@ -135,17 +136,17 @@ function VisitDialog({ choose }: { choose: (value: Choice) => void }) {
     >
       <div className="p-6 sm:p-9">
         <h2 id="visit-title" className="m-0 font-heading text-2xl sm:text-3xl">
-          Tu privacidad nos importa
+          {t('Tu privacidad nos importa')}
         </h2>
         <p id="visit-description" className="mt-4 mb-7 text-base leading-relaxed text-muted">
-          Utilizamos cookies analíticas para contabilizar las visitas y entender cómo se utiliza
-          Hexfortia. Esta información nos ayuda a conocer mejor a nuestra comunidad y a mejorar el
-          juego.
+          {t(
+            'Utilizamos cookies analíticas para contabilizar las visitas y entender cómo se utiliza Hexfortia. Esta información nos ayuda a conocer mejor a nuestra comunidad y a mejorar el juego.',
+          )}
         </p>
         <div className="grid grid-cols-2 gap-3">
-          <Button onClick={() => choose('declined')}>Rechazar</Button>
+          <Button onClick={() => choose('declined')}>{t('Rechazar')}</Button>
           <Button ref={acceptRef} onClick={() => choose('accepted')}>
-            Aceptar
+            {t('Aceptar')}
           </Button>
         </div>
       </div>
@@ -160,11 +161,11 @@ export function SiteVisitPreferences() {
   const choice = preference?.choice;
   return (
     <details>
-      <summary>Medición de visitas</summary>
+      <summary>{t('Medición de visitas')}</summary>
       <p className="mt-0 mb-2 text-muted">
-        Si aceptas, Hexfortia guarda un identificador en este navegador para contar visitas. Cuando
-        inicias sesión, las visitas pueden asociarse a tu cuenta. Tu elección se aplica de inmediato
-        y se recuerda durante tres meses.
+        {t(
+          'Si aceptas, Hexfortia guarda un identificador en este navegador para contar visitas. Cuando inicias sesión, las visitas pueden asociarse a tu cuenta. Tu elección se aplica de inmediato y se recuerda durante tres meses.',
+        )}
       </p>
       <div className="mb-3 flex flex-wrap gap-2">
         <Button
@@ -172,14 +173,14 @@ export function SiteVisitPreferences() {
           aria-pressed={choice === 'accepted'}
           onClick={() => choose('accepted')}
         >
-          Aceptar
+          {t('Aceptar')}
         </Button>
         <Button
           size="compact"
           aria-pressed={choice === 'declined'}
           onClick={() => choose('declined')}
         >
-          Rechazar
+          {t('Rechazar')}
         </Button>
       </div>
     </details>

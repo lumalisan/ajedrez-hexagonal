@@ -1,3 +1,4 @@
+import { gameText, t } from '../../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { outcomeText } from '../../engine';
 import { replayRecord } from '../../match-record';
@@ -68,7 +69,7 @@ export function AdminReplayBoard({ record }: { record: MatchRecord }) {
       <div className="admin-replay-controls">
         <div>
           <Button disabled={cursor === 0} onClick={() => seek(cursor - 1)}>
-            Anterior
+            {t('Anterior')}
           </Button>
           <Button
             variant="primary"
@@ -78,16 +79,16 @@ export function AdminReplayBoard({ record }: { record: MatchRecord }) {
               setPlaying(!playing);
             }}
           >
-            {playing ? 'Pausar' : 'Reproducir'}
+            {playing ? t('Pausar') : t('Reproducir')}
           </Button>
           <Button disabled={cursor >= last} onClick={() => seek(cursor + 1)}>
-            Siguiente
+            {t('Siguiente')}
           </Button>
         </div>
         {last > 0 && (
           <input
             type="range"
-            aria-label="Orden de la repetición"
+            aria-label={t('Orden de la repetición')}
             min={0}
             max={last}
             value={cursor}
@@ -95,23 +96,25 @@ export function AdminReplayBoard({ record }: { record: MatchRecord }) {
           />
         )}
         <p>
-          Orden {cursor} de {last}
+          {t('Orden')} {cursor} {t('de')} {last}
           {state.outcome
             ? ' · ' +
-              outcomeText(
-                state.outcome,
-                state.outcome.type === 'win'
-                  ? record.config.participants[state.outcome.winner].name
-                  : undefined,
+              gameText(
+                outcomeText(
+                  state.outcome,
+                  state.outcome.type === 'win'
+                    ? record.config.participants[state.outcome.winner].name
+                    : undefined,
+                ),
               )
             : ''}
         </p>
       </div>
       <details className="admin-board-text">
-        <summary>Ver posición de las unidades</summary>
+        <summary>{t('Ver posición de las unidades')}</summary>
         <ul>
           {state.pieces.map((piece) => (
-            <li key={piece.id}>{pieceAccessibleLabel(state, piece, 0)}</li>
+            <li key={piece.id}>{pieceAccessibleLabel(state, piece, 0, t)}</li>
           ))}
         </ul>
       </details>

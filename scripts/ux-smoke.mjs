@@ -31,6 +31,7 @@ try {
     { width: 390, height: 844 },
   ]) {
     const context = await browser.newContext({
+      locale: 'es-ES',
       viewport,
       reducedMotion: 'reduce',
       timezoneId: 'Europe/Madrid',

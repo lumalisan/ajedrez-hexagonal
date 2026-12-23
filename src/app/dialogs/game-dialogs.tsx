@@ -1,3 +1,4 @@
+import { t, playerName, gameText } from '../../i18n';
 import { ModeIcon } from '../components/mode-icon';
 import { Button } from '../components/ui/button';
 import { useState } from 'react';
@@ -37,12 +38,12 @@ function ModeDialog({ initial }: { initial: boolean }) {
   return (
     <>
       <div className="dialog-icon">♟</div>
-      <span className="eyebrow">{initial ? 'CENTRO DE MANDO' : 'NUEVA PARTIDA'}</span>
-      <h2>Elige tu próxima misión</h2>
+      <span className="eyebrow">{initial ? t('CENTRO DE MANDO') : t('NUEVA PARTIDA')}</span>
+      <h2>{t('Elige tu próxima misión')}</h2>
       <p>
         {saved.error
-          ? `El guardado anterior se descartó: ${saved.error}`
-          : 'Juega una partida local o contra la inteligencia artificial.'}
+          ? t`El guardado anterior se descartó: ${gameText(saved.error)}`
+          : t('Juega una partida local o contra la inteligencia artificial.')}
       </p>
       {saved.record && (
         <button
@@ -53,14 +54,15 @@ function ModeDialog({ initial }: { initial: boolean }) {
             if (saved.record) commands.loadRecord(saved.record);
           }}
         >
-          <strong>Continuar partida</strong>
+          <strong>{t('Continuar partida')}</strong>
           <small>
-            {saved.record.currentAction} órdenes guardadas ·{' '}
-            {saved.record.config.participants[0].name} vs {saved.record.config.participants[1].name}
+            {saved.record.currentAction} {t('órdenes guardadas ·')}{' '}
+            {playerName(saved.record.config.participants[0].name)} vs{' '}
+            {playerName(saved.record.config.participants[1].name)}
           </small>
         </button>
       )}
-      <div className="mode-choice" role="group" aria-label="Modo de juego">
+      <div className="mode-choice" role="group" aria-label={t('Modo de juego')}>
         <button
           type="button"
           className="mode-card"
@@ -71,9 +73,9 @@ function ModeDialog({ initial }: { initial: boolean }) {
             <span className="game-mode-icon">
               <ModeIcon mode="machine" />
             </span>
-            Individual Vs. Hexfortia
+            {t('Individual Vs. Hexfortia')}
           </strong>
-          <small>Elige entre Fácil, Medio, Difícil y Experto.</small>
+          <small>{t('Elige entre Fácil, Medio, Difícil y Experto.')}</small>
         </button>
         <button
           type="button"
@@ -85,9 +87,9 @@ function ModeDialog({ initial }: { initial: boolean }) {
             <span className="game-mode-icon">
               <ModeIcon mode="local" />
             </span>
-            Batalla local
+            {t('Batalla local')}
           </strong>
-          <small>Dos jugadores comparten este dispositivo y alternan turnos.</small>
+          <small>{t('Dos jugadores comparten este dispositivo y alternan turnos.')}</small>
         </button>
         <button
           type="button"
@@ -99,10 +101,10 @@ function ModeDialog({ initial }: { initial: boolean }) {
             <span className="game-mode-icon">
               <ModeIcon mode="online" />
             </span>
-            Batalla en línea
+            {t('Batalla en línea')}
           </strong>
           {account.user ? (
-            <small>Busca un rival o crea una partida privada.</small>
+            <small>{t('Busca un rival o crea una partida privada.')}</small>
           ) : (
             <OnlineAccountNotice />
           )}
@@ -116,7 +118,7 @@ function ModeDialog({ initial }: { initial: boolean }) {
             data-dialog-close
             onClick={commands.closeDialog}
           >
-            Cancelar
+            {t('Cancelar')}
           </Button>
         </div>
       )}

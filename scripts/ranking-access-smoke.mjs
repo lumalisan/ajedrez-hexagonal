@@ -48,7 +48,11 @@ try {
     ['mobile', { width: 390, height: 844 }],
   ]) {
     for (const registered of [false, true]) {
-      const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+      const context = await browser.newContext({
+        locale: 'es-ES',
+        viewport,
+        reducedMotion: 'reduce',
+      });
       const page = await context.newPage();
       const requests = [];
       const errors = [];

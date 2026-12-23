@@ -26,7 +26,7 @@ try {
     ['machine', { width: 390, height: 844 }, 'reduce'],
     ['local', { width: 390, height: 844 }, 'no-preference'],
   ]) {
-    const context = await browser.newContext({ viewport, reducedMotion });
+    const context = await browser.newContext({ locale: 'es-ES', viewport, reducedMotion });
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));

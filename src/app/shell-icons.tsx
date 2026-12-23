@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useGame } from './game-context';
 
 export function WarningIcon({ className }: { className?: string }) {
@@ -25,7 +26,7 @@ export function SoundButton({ home = false }: { home?: boolean }) {
     snapshot: { preferences },
     commands,
   } = useGame();
-  const label = preferences.sound ? 'Silenciar sonido' : 'Activar sonido';
+  const label = preferences.sound ? t('Silenciar sonido') : t('Activar sonido');
   return (
     <button
       className={`icon-button${preferences.sound ? '' : ' muted'}`}
@@ -42,7 +43,7 @@ export function SoundButton({ home = false }: { home?: boolean }) {
         <path className="sound-wave sound-wave-2" d="M17.5 6.5a7.5 7.5 0 0 1 0 11" />
         <path className="sound-muted-mark" d="m16 9 5 6m0-6-5 6" />
       </svg>
-      {home && <span className="home-utility-label">Sonido</span>}
+      {home && <span className="home-utility-label">{t('Sonido')}</span>}
     </button>
   );
 }

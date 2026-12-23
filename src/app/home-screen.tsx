@@ -1,3 +1,5 @@
+import { gameText, getLanguage, playerName, setLanguage, t } from '../i18n';
+import { GameSelect } from './components/game-select';
 import { ModeIcon } from './components/mode-icon';
 import { useEffect, useRef, useState } from 'react';
 import { loadPendingMatches, loadMatchHistory } from '../match-storage';
@@ -37,13 +39,13 @@ export function HomeScreen() {
     previousView.current = snapshot.homeView;
   }, [snapshot.homeView]);
   const continueDetail = saved.length
-    ? `${saved.length} ${saved.length === 1 ? 'partida pendiente' : 'partidas pendientes'} · Elige cuál retomar`
-    : 'No hay partidas pendientes';
+    ? t`${saved.length} ${saved.length === 1 ? t('partida pendiente') : t('partidas pendientes')} · Elige cuál retomar`
+    : t('No hay partidas pendientes');
   return (
     <main
       id="home-screen"
       className="home-screen"
-      aria-label="Portada de Hexfortia"
+      aria-label={t('Portada de Hexfortia')}
       hidden={snapshot.homeView === null}
       inert={snapshot.homeView === null}
       onKeyDown={(event) => {
@@ -57,7 +59,7 @@ export function HomeScreen() {
         <div className="home-brand">
           <img src="/brand/hexfortia-vehicles-192.png" alt="" width="76" height="76" />
           <div>
-            <span>JUEGO DE ESTRATEGIA HEXAGONAL</span>
+            <span>{t('JUEGO DE ESTRATEGIA HEXAGONAL')}</span>
             <h1>Hexfortia</h1>
           </div>
         </div>
@@ -68,8 +70,8 @@ export function HomeScreen() {
                 type="button"
                 className="home-back-button"
                 data-home-action="back"
-                aria-label="Volver al menú principal"
-                title="Volver al menú principal"
+                aria-label={t('Volver al menú principal')}
+                title={t('Volver al menú principal')}
                 onClick={() => commands.setHomeView('main')}
               >
                 <svg
@@ -89,8 +91,8 @@ export function HomeScreen() {
                   />
                 </svg>
               </button>
-              <p className="home-intro">Elige el modo de juego.</p>
-              <nav className="home-navigation mode-navigation" aria-label="Tipo de partida">
+              <p className="home-intro">{t('Elige el modo de juego.')}</p>
+              <nav className="home-navigation mode-navigation" aria-label={t('Tipo de partida')}>
                 <button
                   type="button"
                   className="home-nav-button"
@@ -101,9 +103,9 @@ export function HomeScreen() {
                     <span className="game-mode-icon">
                       <ModeIcon mode="machine" />
                     </span>
-                    Individual Vs. Hexfortia
+                    {t('Individual Vs. Hexfortia')}
                   </span>
-                  <small>Juega contra la inteligencia artificial</small>
+                  <small>{t('Juega contra la inteligencia artificial')}</small>
                 </button>
                 <button
                   type="button"
@@ -115,9 +117,9 @@ export function HomeScreen() {
                     <span className="game-mode-icon">
                       <ModeIcon mode="local" />
                     </span>
-                    Batalla local
+                    {t('Batalla local')}
                   </span>
-                  <small>Dos personas comparten este dispositivo y alternan turnos</small>
+                  <small>{t('Dos personas comparten este dispositivo y alternan turnos')}</small>
                 </button>
                 <button
                   type="button"
@@ -129,10 +131,10 @@ export function HomeScreen() {
                     <span className="game-mode-icon">
                       <ModeIcon mode="online" />
                     </span>
-                    Batalla en línea
+                    {t('Batalla en línea')}
                   </span>
                   {account.user ? (
-                    <small>Busca un rival o comparte una partida privada</small>
+                    <small>{t('Busca un rival o comparte una partida privada')}</small>
                   ) : (
                     <OnlineAccountNotice />
                   )}
@@ -141,15 +143,15 @@ export function HomeScreen() {
             </>
           ) : (
             <>
-              <nav className="home-navigation" aria-label="Menú principal">
+              <nav className="home-navigation" aria-label={t('Menú principal')}>
                 <button
                   type="button"
                   className="home-nav-button primary"
                   data-home-action="new"
                   onClick={() => commands.setHomeView('new')}
                 >
-                  <span>Nueva partida</span>
-                  <small>Configura un nuevo enfrentamiento</small>
+                  <span>{t('Nueva partida')}</span>
+                  <small>{t('Configura un nuevo enfrentamiento')}</small>
                 </button>
                 <button
                   type="button"
@@ -159,26 +161,26 @@ export function HomeScreen() {
                   disabled={!saved.length}
                   onClick={() => commands.openDialog({ kind: 'continue' })}
                 >
-                  <span>Continuar partida</span>
+                  <span>{t('Continuar partida')}</span>
                   <small id="home-continue-detail">{continueDetail}</small>
                 </button>
               </nav>
-              <nav className="home-shortcuts" aria-label="Explorar y personalizar">
+              <nav className="home-shortcuts" aria-label={t('Explorar y personalizar')}>
                 <button
                   type="button"
                   className="home-shortcut"
                   data-home-action="rules"
-                  title="Consulta unidades, acciones y victoria"
+                  title={t('Consulta unidades, acciones y victoria')}
                   onClick={() => commands.openDialog({ kind: 'rules' })}
                 >
                   <MenuIcon kind="rules" />
-                  <span>Reglas</span>
+                  <span>{t('Reglas')}</span>
                 </button>
                 <button
                   type="button"
                   className="home-shortcut"
                   data-home-action="tutorial"
-                  title="Aprende paso a paso sobre el tablero"
+                  title={t('Aprende paso a paso sobre el tablero')}
                   onClick={commands.startTutorial}
                 >
                   <MenuIcon kind="tutorial" />
@@ -188,11 +190,11 @@ export function HomeScreen() {
                   type="button"
                   className="home-shortcut"
                   data-home-action="achievements"
-                  title={`${Object.keys(snapshot.progression.unlockedAt).length} de ${PROGRESSION_ACHIEVEMENTS.length} hazañas desbloqueadas`}
+                  title={t`${Object.keys(snapshot.progression.unlockedAt).length} de ${PROGRESSION_ACHIEVEMENTS.length} hazañas desbloqueadas`}
                   onClick={() => commands.openDialog({ kind: 'achievements' })}
                 >
                   <MenuIcon kind="achievements" />
-                  <span>Logros</span>
+                  <span>{t('Logros')}</span>
                 </button>
                 <button
                   type="button"
@@ -200,23 +202,23 @@ export function HomeScreen() {
                   data-home-action="history"
                   title={
                     history.length
-                      ? `${history.length} batallas concluidas`
-                      : 'Tus resultados aparecerán aquí'
+                      ? t`${history.length} batallas concluidas`
+                      : t('Tus resultados aparecerán aquí')
                   }
                   onClick={() => commands.openDialog({ kind: 'history' })}
                 >
                   <MenuIcon kind="history" />
-                  <span>Historial</span>
+                  <span>{t('Historial')}</span>
                 </button>
                 <button
                   type="button"
                   className="home-shortcut"
                   id="home-settings-button"
-                  aria-label="Abrir ajustes"
+                  aria-label={t('Abrir ajustes')}
                   onClick={() => commands.openDialog({ kind: 'settings' })}
                 >
                   <SettingsIcon />
-                  <span>Ajustes</span>
+                  <span>{t('Ajustes')}</span>
                 </button>
                 <button
                   type="button"
@@ -225,7 +227,7 @@ export function HomeScreen() {
                   onClick={() => commands.openDialog({ kind: 'ranking' })}
                 >
                   <MenuIcon kind="ranking" />
-                  <span>Clasificación</span>
+                  <span>{t('Clasificación')}</span>
                 </button>
               </nav>
             </>
@@ -238,12 +240,12 @@ export function HomeScreen() {
           onClick={() => commands.openDialog({ kind: 'story' })}
         >
           <MenuIcon kind="dilemma" />
-          <span>El origen de Hexfortia</span>
+          <span>{t('El origen de Hexfortia')}</span>
         </button>
         <HomeIdentity />
         <SiteVisitTracker />
       </aside>
-      <div className="home-utility-actions" aria-label="Accesos rápidos">
+      <div className="home-utility-actions" aria-label={t('Accesos rápidos')}>
         <Button
           size="compact"
           variant="ghost"
@@ -252,8 +254,37 @@ export function HomeScreen() {
             account.user ? commands.openDialog({ kind: 'profile' }) : controller.open('signin')
           }
         >
-          {account.user ? 'Mi cuenta' : 'Iniciar sesión · Invitado'}
+          {account.user ? t('Mi cuenta') : t('Iniciar sesión · Invitado')}
         </Button>
+        <div className="home-language">
+          <label htmlFor="home-language">
+            <svg
+              aria-hidden="true"
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+              <path d="M2 12h20" />
+            </svg>
+            <span className="sr-only">{t('Idioma')}</span>
+          </label>
+          <GameSelect
+            inputId="home-language"
+            value={getLanguage()}
+            onChange={setLanguage}
+            options={
+              [
+                { value: 'es', label: 'Español' },
+                { value: 'en', label: 'English' },
+              ] as const
+            }
+          />
+        </div>
         <SoundButton home />
       </div>
     </main>
@@ -299,15 +330,15 @@ function HomeIdentity() {
           type="button"
           className="home-profile"
           data-home-action="profile"
-          aria-label={`Abrir perfil de ${snapshot.profile.name}`}
+          aria-label={t`Abrir perfil de ${playerName(snapshot.profile.name)}`}
           disabled={busy}
           onClick={() => commands.openDialog({ kind: 'profile' })}
         >
           <ProfileAvatar profile={snapshot.profile} xp={snapshot.progression.xp} />
           <span className="home-profile-copy">
-            <strong>{snapshot.profile.name}</strong>
+            <strong>{playerName(snapshot.profile.name)}</strong>
             <small>
-              Nivel {level.level} · {level.category}
+              {t('Nivel')} {level.level} · {t(level.category)}
             </small>
           </span>
         </button>
@@ -315,7 +346,7 @@ function HomeIdentity() {
           ref={pencil}
           size="icon"
           variant="ghost"
-          aria-label="Editar nombre de usuario"
+          aria-label={t('Editar nombre de usuario')}
           aria-expanded={editing}
           aria-controls="home-username-form"
           disabled={busy}
@@ -356,7 +387,7 @@ function HomeIdentity() {
               } catch (cause) {
                 if (mounted.current)
                   setError(
-                    cause instanceof Error ? cause.message : 'No se pudo guardar el nombre.',
+                    cause instanceof Error ? cause.message : t('No se pudo guardar el nombre.'),
                   );
               } finally {
                 if (mounted.current) setBusy(false);
@@ -372,7 +403,7 @@ function HomeIdentity() {
           }}
         >
           <label htmlFor="home-username" className="text-sm">
-            Nombre de usuario
+            {t('Nombre de usuario')}
           </label>
           <Input
             ref={input}
@@ -391,12 +422,12 @@ function HomeIdentity() {
           />
           <small id="home-username-hint" className="text-muted">
             {account.user
-              ? 'Hasta 24 caracteres. El nombre debe ser único.'
-              : 'Nombre local de invitado. Crea una cuenta para reservarlo.'}
+              ? t('Hasta 24 caracteres. El nombre debe ser único.')
+              : t('Nombre local de invitado. Crea una cuenta para reservarlo.')}
           </small>
           {error && (
             <p role="alert" className="m-0 text-sm text-danger">
-              {error}
+              {gameText(error)}
             </p>
           )}
           <div className="flex flex-wrap gap-2">
@@ -407,10 +438,10 @@ function HomeIdentity() {
               loading={busy}
               disabled={!name.trim()}
             >
-              Guardar nombre
+              {t('Guardar nombre')}
             </Button>
             <Button size="compact" disabled={busy} onClick={finish}>
-              Cancelar
+              {t('Cancelar')}
             </Button>
           </div>
         </form>

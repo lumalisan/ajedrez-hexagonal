@@ -1,3 +1,4 @@
+import { gameText, t } from '../i18n';
 import {
   lazy,
   Suspense,
@@ -38,8 +39,8 @@ export function App() {
             <h1 className="font-heading">Hexfortia</h1>
             <p role="status">
               {account.sync === 'offline'
-                ? 'No se pudo recuperar tu progreso.'
-                : 'Recuperando tu progreso…'}
+                ? t('No se pudo recuperar tu progreso.')
+                : t('Recuperando tu progreso…')}
             </p>
             {account.sync === 'offline' && <AccountStatus />}
           </main>
@@ -201,8 +202,8 @@ function DialogHost() {
             key={dialog.kind}
             fallback={
               <DialogBody>
-                <h2 id="active-dialog-title">Preparando el diálogo</h2>
-                <p role="status">Cargando opciones…</p>
+                <h2 id="active-dialog-title">{t('Preparando el diálogo')}</h2>
+                <p role="status">{t('Cargando opciones…')}</p>
               </DialogBody>
             }
           >
@@ -261,7 +262,7 @@ function DialogBody({ children }: { children: ReactNode }) {
       {children}
       {dialogError && (
         <p className="dialog-error" role="alert" tabIndex={-1} data-dialog-error>
-          {dialogError}
+          {gameText(dialogError)}
         </p>
       )}
     </div>
@@ -287,15 +288,15 @@ function FullscreenControl() {
       else if (document.documentElement.requestFullscreen)
         await document.documentElement.requestFullscreen();
       else {
-        commands.announce('Este navegador no permite activar la pantalla completa.');
-        commands.showToast('Este navegador no permite activar la pantalla completa.');
+        commands.announce(t('Este navegador no permite activar la pantalla completa.'));
+        commands.showToast(t('Este navegador no permite activar la pantalla completa.'));
       }
     } catch {
-      commands.announce('No se pudo cambiar la pantalla completa. Vuelve a intentarlo.');
-      commands.showToast('No se pudo cambiar la pantalla completa. Vuelve a intentarlo.');
+      commands.announce(t('No se pudo cambiar la pantalla completa. Vuelve a intentarlo.'));
+      commands.showToast(t('No se pudo cambiar la pantalla completa. Vuelve a intentarlo.'));
     }
   };
-  const label = fullscreen ? 'Salir de pantalla completa' : 'Pantalla completa';
+  const label = fullscreen ? t('Salir de pantalla completa') : t('Pantalla completa');
   return (
     <div ref={control} id="fullscreen-control" className="fullscreen-control" popover="manual">
       <button
@@ -336,5 +337,5 @@ function Toast({ message }: { message: string }) {
       clearTimeout(hide);
     };
   }, []);
-  return <div className={`toast${visible ? ' visible' : ''}`}>{message}</div>;
+  return <div className={`toast${visible ? ' visible' : ''}`}>{gameText(message)}</div>;
 }

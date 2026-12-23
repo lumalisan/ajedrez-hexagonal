@@ -1,3 +1,4 @@
+import { gameText, locale, playerName, t } from '../../i18n';
 import { DialogClose } from '../components/dialog-close';
 import { SiteVisitPreferences } from '../components/site-visit-preferences';
 import { Button } from '../components/ui/button';
@@ -46,8 +47,8 @@ const CONFIRMATION_HELP: Record<GamePreferences['confirmation'], string> = {
 export function UtilityDialogs() {
   const { snapshot, commands } = useGame();
   const dialog = snapshot.dialog;
-  const activeName = participantName(
-    snapshot.matchConfig?.participants[snapshot.state.activePlayer],
+  const activeName = playerName(
+    participantName(snapshot.matchConfig?.participants[snapshot.state.activePlayer]),
   );
   switch (dialog?.kind) {
     case 'story':
@@ -69,18 +70,18 @@ export function UtilityDialogs() {
     case 'abandon':
       return (
         <ConfirmationDialog
-          eyebrow="ABANDONAR PARTIDA"
+          eyebrow={t('ABANDONAR PARTIDA')}
           title={
             snapshot.gameMode === 'online'
-              ? `¿Confirma la rendición de ${activeName}?`
-              : '¿Volver al inicio?'
+              ? t`¿Confirma la rendición de ${activeName}?`
+              : t('¿Volver al inicio?')
           }
           confirmLabel={
             snapshot.activeScenario
-              ? 'Salir del ejercicio'
+              ? t('Salir del ejercicio')
               : snapshot.gameMode === 'online'
-                ? 'Rendirse'
-                : 'Guardar y salir'
+                ? t('Rendirse')
+                : t('Guardar y salir')
           }
           confirmAttribute="data-confirm-abandon"
           onConfirm={commands.abandon}
@@ -88,60 +89,69 @@ export function UtilityDialogs() {
         >
           <p>
             {snapshot.activeScenario
-              ? 'Volverás al menú de inicio. Puedes empezar de nuevo el ejercicio cuando quieras; su posición actual no se guarda como partida pendiente.'
+              ? t(
+                  'Volverás al menú de inicio. Puedes empezar de nuevo el ejercicio cuando quieras; su posición actual no se guarda como partida pendiente.',
+                )
               : snapshot.gameMode === 'online'
-                ? 'Rendirse concede la victoria al rival y finaliza la partida compartida. El reloj de una partida en línea continúa aunque cierres la pestaña.'
-                : 'Volverás al menú de inicio. La partida se guardará durante 30 días para que puedas retomarla más adelante. Transcurrido ese plazo, se registrará como perdida.'}
+                ? t(
+                    'Rendirse concede la victoria al rival y finaliza la partida compartida. El reloj de una partida en línea continúa aunque cierres la pestaña.',
+                  )
+                : t(
+                    'Volverás al menú de inicio. La partida se guardará durante 30 días para que puedas retomarla más adelante. Transcurrido ese plazo, se registrará como perdida.',
+                  )}
           </p>
         </ConfirmationDialog>
       );
     case 'orientation-loss':
       return (
         <ConfirmationDialog
-          eyebrow="ADVERTENCIA DE DERROTA"
-          title="Este cambio de orientación te hará perder"
-          cancelLabel="Cancelar acción"
-          confirmLabel="Confirmar y perder la partida"
+          eyebrow={t('ADVERTENCIA DE DERROTA')}
+          title={t('Este cambio de orientación te hará perder')}
+          cancelLabel={t('Cancelar acción')}
+          confirmLabel={t('Confirmar y perder la partida')}
           confirmAttribute="data-confirm-orientation-loss"
           onConfirm={() => void commands.commitPending()}
           danger
         >
           <p>
-            Será tu quinto turno consecutivo dedicado únicamente a cambiar la orientación de un
-            asaltador o del cañón de un tanque. Si confirmas definitivamente, perderás la partida.
+            {t(
+              'Será tu quinto turno consecutivo dedicado únicamente a cambiar la orientación de un asaltador o del cañón de un tanque. Si confirmas definitivamente, perderás la partida.',
+            )}
           </p>
-          <p>Puedes cancelar y elegir otra acción.</p>
+          <p>{t('Puedes cancelar y elegir otra acción.')}</p>
         </ConfirmationDialog>
       );
     case 'resign':
       return (
         <ConfirmationDialog
-          eyebrow="CONFIRMAR RENDICIÓN"
-          title={`¿Confirma la rendición de ${activeName}?`}
-          confirmLabel="Rendirse"
+          eyebrow={t('CONFIRMAR RENDICIÓN')}
+          title={t`¿Confirma la rendición de ${activeName}?`}
+          confirmLabel={t('Rendirse')}
           confirmAttribute="data-confirm-resign"
           onConfirm={commands.resign}
           danger
         >
-          <p>La victoria del rival quedará registrada y podrá revisarse en la repetición.</p>
+          <p>{t('La victoria del rival quedará registrada y podrá revisarse en la repetición.')}</p>
         </ConfirmationDialog>
       );
     case 'draw-offer': {
-      const rivalName = participantName(
-        snapshot.matchConfig?.participants[snapshot.state.activePlayer === 0 ? 1 : 0],
+      const rivalName = playerName(
+        participantName(
+          snapshot.matchConfig?.participants[snapshot.state.activePlayer === 0 ? 1 : 0],
+        ),
       );
       return (
         <ConfirmationDialog
-          eyebrow="PROPONER TABLAS"
-          title={`¿Proponer tablas a ${rivalName}?`}
-          confirmLabel="Proponer tablas"
+          eyebrow={t('PROPONER TABLAS')}
+          title={t`¿Proponer tablas a ${rivalName}?`}
+          confirmLabel={t('Proponer tablas')}
           confirmAttribute="data-confirm-draw-offer"
           onConfirm={commands.offerDraw}
         >
           <p>
             {snapshot.gameMode === 'online'
-              ? 'La partida se pausará y el rival tendrá 30 segundos para responder.'
-              : 'La partida terminará en tablas si el rival acepta la propuesta.'}
+              ? t('La partida se pausará y el rival tendrá 30 segundos para responder.')
+              : t('La partida terminará en tablas si el rival acepta la propuesta.')}
           </p>
         </ConfirmationDialog>
       );
@@ -152,24 +162,25 @@ export function UtilityDialogs() {
       const responder = online?.player ?? (proposer === 0 ? 1 : 0);
       return (
         <ConfirmationDialog
-          eyebrow="PROPUESTA DE TABLAS"
-          title={`${participantName(snapshot.matchConfig?.participants[proposer])} propone tablas`}
+          eyebrow={t('PROPUESTA DE TABLAS')}
+          title={t`${playerName(participantName(snapshot.matchConfig?.participants[proposer]))} propone tablas`}
           icon="≋"
-          cancelLabel="Rechazar"
-          confirmLabel={`Aceptar como ${participantName(snapshot.matchConfig?.participants[responder])}`}
+          cancelLabel={t('Rechazar')}
+          confirmLabel={t`Aceptar como ${playerName(participantName(snapshot.matchConfig?.participants[responder]))}`}
           confirmAttribute="data-accept-blockade"
           onConfirm={() => void commands.acceptBlockade()}
           disabled={online != null && snapshot.online.secondsRemaining === 0}
         >
-          <p>Aceptar la propuesta termina la partida en tablas.</p>
+          <p>{t('Aceptar la propuesta termina la partida en tablas.')}</p>
           {online && snapshot.online.secondsRemaining != null && (
             <>
               <p>
-                La partida está en pausa y se reanudará si rechazas la propuesta o se agota el
-                tiempo.
+                {t(
+                  'La partida está en pausa y se reanudará si rechazas la propuesta o se agota el tiempo.',
+                )}
               </p>
               <p role="timer" aria-live="off" className="tabular-nums">
-                Tiempo restante · {snapshot.online.secondsRemaining} s
+                {t('Tiempo restante ·')} {snapshot.online.secondsRemaining} s
               </p>
             </>
           )}
@@ -188,15 +199,17 @@ export function UtilityDialogs() {
       return (
         <>
           <div className="dialog-icon">↻</div>
-          <span className="eyebrow">CAMBIO DE MANDO</span>
-          <h2>Entrega el dispositivo</h2>
+          <span className="eyebrow">{t('CAMBIO DE MANDO')}</span>
+          <h2>{t('Entrega el dispositivo')}</h2>
           <p>
-            Turno de{' '}
+            {t('Turno de')}{' '}
             <strong>
-              {snapshot.matchConfig?.participants[snapshot.state.activePlayer].name ??
-                PLAYER_NAMES[snapshot.state.activePlayer]}
+              {playerName(
+                snapshot.matchConfig?.participants[snapshot.state.activePlayer].name ??
+                  t(PLAYER_NAMES[snapshot.state.activePlayer]),
+              )}
             </strong>
-            . La posición queda oculta hasta continuar.
+            {t('. La posición queda oculta hasta continuar.')}
           </p>
           <div className="dialog-actions">
             <Button
@@ -205,7 +218,7 @@ export function UtilityDialogs() {
               data-handoff-ready
               onClick={commands.readyForTurn}
             >
-              Estoy listo
+              {t('Estoy listo')}
             </Button>
           </div>
         </>
@@ -219,7 +232,7 @@ function ConfirmationDialog({
   eyebrow,
   title,
   icon,
-  cancelLabel = 'Seguir jugando',
+  cancelLabel = t('Seguir jugando'),
   confirmLabel,
   confirmAttribute,
   onConfirm,
@@ -281,48 +294,48 @@ function SettingsDialog() {
   const importInput = useRef<HTMLInputElement>(null);
   return (
     <>
-      <DialogClose label="Cerrar ajustes sin guardar" className="dialog-corner-close" />
-      <span className="eyebrow">OPCIONES</span>
-      <h2>Audio, vista y accesibilidad</h2>
-      <p>Personaliza la partida y guarda los cambios cuando termines.</p>
+      <DialogClose label={t('Cerrar ajustes sin guardar')} className="dialog-corner-close" />
+      <span className="eyebrow">{t('OPCIONES')}</span>
+      <h2>{t('Audio, vista y accesibilidad')}</h2>
+      <p>{t('Personaliza la partida y guarda los cambios cuando termines.')}</p>
       <MatchClockNotice />
-      <div className="volume-settings" aria-label="Controles de volumen">
+      <div className="volume-settings" aria-label={t('Controles de volumen')}>
         <VolumeControl
           preferences={preferences}
           onChange={updateDraft}
           preference="masterVolume"
-          label="Volumen maestro"
-          description="Controla toda la mezcla"
+          label={t('Volumen maestro')}
+          description={t('Controla toda la mezcla')}
         />
         <VolumeControl
           preferences={preferences}
           onChange={updateDraft}
           preference="musicVolume"
-          label="Música"
-          description="Tema ambiental en bucle"
+          label={t('Música')}
+          description={t('Tema ambiental en bucle')}
         />
         <VolumeControl
           preferences={preferences}
           onChange={updateDraft}
           preference="effectsVolume"
-          label="Efectos especiales"
-          description="Movimientos, ataques y avisos"
+          label={t('Efectos especiales')}
+          description={t('Movimientos, ataques y avisos')}
         />
       </div>
       <div className="board-settings">
         <div>
-          <span className="eyebrow">TABLERO Y ÓRDENES</span>
-          <p>Configura la orientación y la confirmación durante la partida.</p>
+          <span className="eyebrow">{t('TABLERO Y ÓRDENES')}</span>
+          <p>{t('Configura la orientación y la confirmación durante la partida.')}</p>
         </div>
         <TogglePreference
-          label="Mantener tablero fijo"
-          description="Cian permanece abajo y Ámbar arriba durante toda la partida"
+          label={t('Mantener tablero fijo')}
+          description={t('Cian permanece abajo y Ámbar arriba durante toda la partida')}
           attribute="fixed-board"
           checked={preferences.fixedBoard}
           onChange={(fixedBoard) => updateDraft({ fixedBoard })}
         />
         <div className="grid gap-2 px-3 py-2 text-sm">
-          <label htmlFor="confirmation">Confirmación de órdenes</label>
+          <label htmlFor="confirmation">{t('Confirmación de órdenes')}</label>
           <GameSelect
             inputId="confirmation"
             options={CONFIRMATION_OPTIONS}
@@ -331,13 +344,15 @@ function SettingsDialog() {
             describedBy="confirmation-help"
           />
           <p id="confirmation-help" className="m-0 leading-relaxed" aria-live="polite">
-            {CONFIRMATION_HELP[preferences.confirmation]} El movimiento del tanque y las órdenes que
-            provocan una derrota por orientación siempre requieren confirmación.
+            {t(CONFIRMATION_HELP[preferences.confirmation])}{' '}
+            {t(
+              'El movimiento del tanque y las órdenes que provocan una derrota por orientación siempre requieren confirmación.',
+            )}
           </p>
         </div>
         <TogglePreference
-          label="Pantalla de entrega"
-          description="Oculta la posición entre turnos locales"
+          label={t('Pantalla de entrega')}
+          description={t('Oculta la posición entre turnos locales')}
           attribute="handoff"
           checked={preferences.handoffScreen}
           onChange={(handoffScreen) => updateDraft({ handoffScreen })}
@@ -345,26 +360,26 @@ function SettingsDialog() {
       </div>
       <div className="accessibility-settings">
         <div>
-          <span className="eyebrow">ACCESIBILIDAD</span>
-          <p>Adapta la presentación visual a tus necesidades.</p>
+          <span className="eyebrow">{t('ACCESIBILIDAD')}</span>
+          <p>{t('Adapta la presentación visual a tus necesidades.')}</p>
         </div>
         <TogglePreference
-          label="Alto contraste"
-          description="Refuerza bordes y colores del tablero"
+          label={t('Alto contraste')}
+          description={t('Refuerza bordes y colores del tablero')}
           attribute="contrast"
           checked={preferences.highContrast}
           onChange={(highContrast) => updateDraft({ highContrast })}
         />
         <TogglePreference
-          label="Animar fichas en reposo"
-          description="Anima las fichas mientras esperan. No afecta a movimientos ni ataques."
+          label={t('Animar fichas en reposo')}
+          description={t('Anima las fichas mientras esperan. No afecta a movimientos ni ataques.')}
           attribute="idle-animations"
           checked={preferences.idleAnimations}
           onChange={(idleAnimations) => updateDraft({ idleAnimations })}
         />
         <TogglePreference
-          label="Reducir movimiento"
-          description="Limita animaciones y transiciones"
+          label={t('Reducir movimiento')}
+          description={t('Limita animaciones y transiciones')}
           attribute="motion"
           checked={preferences.reducedMotion}
           onChange={(reducedMotion) => updateDraft({ reducedMotion })}
@@ -372,8 +387,8 @@ function SettingsDialog() {
       </div>
       <div className="board-settings">
         <div>
-          <span className="eyebrow">PARTIDAS</span>
-          <p>Guarda, carga y revisa tus partidas.</p>
+          <span className="eyebrow">{t('PARTIDAS')}</span>
+          <p>{t('Guarda, carga y revisa tus partidas.')}</p>
         </div>
         <div className="inline-actions">
           <Button
@@ -383,7 +398,7 @@ function SettingsDialog() {
             disabled={!matchRecord}
             onClick={commands.exportMatch}
           >
-            Exportar partida
+            {t('Exportar partida')}
           </Button>
           <Button
             type="button"
@@ -392,7 +407,7 @@ function SettingsDialog() {
             disabled={animating}
             onClick={() => importInput.current?.click()}
           >
-            Importar partida
+            {t('Importar partida')}
           </Button>
         </div>
         <input
@@ -411,7 +426,7 @@ function SettingsDialog() {
       <SiteVisitPreferences />
       <div className="dialog-actions">
         <Button data-cancel-preferences onClick={commands.closeDialog}>
-          Cancelar
+          {t('Cancelar')}
         </Button>
         <Button
           type="button"
@@ -422,7 +437,7 @@ function SettingsDialog() {
             commands.closeDialog();
           }}
         >
-          Guardar cambios
+          {t('Guardar cambios')}
         </Button>
       </div>
     </>
@@ -507,10 +522,12 @@ function ContinueDialog() {
   const [pending] = useState(loadPendingMatches);
   return (
     <>
-      <DialogClose label="Cerrar partidas pendientes" className="dialog-corner-close" />
-      <h2>Continuar partida</h2>
+      <DialogClose label={t('Cerrar partidas pendientes')} className="dialog-corner-close" />
+      <h2>{t('Continuar partida')}</h2>
       <p>
-        Elige la batalla que quieres retomar. Tras 30 días sin retomarla, se registra como perdida.
+        {t(
+          'Elige la batalla que quieres retomar. Tras 30 días sin retomarla, se registra como perdida.',
+        )}
       </p>
       <div className="history-list">
         {pending.length ? (
@@ -523,25 +540,27 @@ function ContinueDialog() {
               onClick={() => commands.continueMatch(record.createdAt)}
             >
               <time dateTime={resumedAt}>
-                {new Date(resumedAt).toLocaleString('es-ES', {
+                {new Date(resumedAt).toLocaleString(locale(), {
                   dateStyle: 'medium',
                   timeStyle: 'short',
                 })}
               </time>
-              <strong>{record.config.participants.map((p) => p.name).join(' vs. ')}</strong>
+              <strong>
+                {record.config.participants.map((p) => playerName(p.name)).join(' vs. ')}
+              </strong>
               <small>
-                {record.currentAction} órdenes ·{' '}
+                {record.currentAction} {t('órdenes ·')}{' '}
                 {record.config.participants.some((p) => p.kind === 'machine')
-                  ? 'Contra la IA'
-                  : 'Dos jugadores'}
+                  ? t('Contra la IA')
+                  : t('Dos jugadores')}
               </small>
-              <small>Retomar partida</small>
+              <small>{t('Retomar partida')}</small>
             </button>
           ))
         ) : (
           <div className="empty-state">
-            <strong>No hay partidas pendientes</strong>
-            <p>Las partidas que abandones se guardarán aquí.</p>
+            <strong>{t('No hay partidas pendientes')}</strong>
+            <p>{t('Las partidas que abandones se guardarán aquí.')}</p>
             <Button
               variant="primary"
               onClick={() => {
@@ -549,7 +568,7 @@ function ContinueDialog() {
                 commands.setHomeView('new');
               }}
             >
-              Nueva partida
+              {t('Nueva partida')}
             </Button>
           </div>
         )}
@@ -563,10 +582,10 @@ function HistoryDialog() {
   const [history] = useState(loadMatchHistory);
   return (
     <>
-      <DialogClose label="Cerrar historial" className="dialog-corner-close " />
-      <span className="eyebrow">HISTORIAL LOCAL</span>
-      <h2>Batallas concluidas</h2>
-      <p>Selecciona una partida para ver su repetición.</p>
+      <DialogClose label={t('Cerrar historial')} className="dialog-corner-close " />
+      <span className="eyebrow">{t('HISTORIAL LOCAL')}</span>
+      <h2>{t('Batallas concluidas')}</h2>
+      <p>{t('Selecciona una partida para ver su repetición.')}</p>
       <div className="history-list">
         {history.length ? (
           history.map((entry) => (
@@ -581,27 +600,27 @@ function HistoryDialog() {
               }}
             >
               <time dateTime={entry.completedAt}>
-                {new Date(entry.completedAt).toLocaleString('es-ES', {
+                {new Date(entry.completedAt).toLocaleString(locale(), {
                   dateStyle: 'medium',
                   timeStyle: 'short',
                 })}
               </time>
               <strong>
                 {entry.outcome.type === 'win'
-                  ? `${entry.participants[entry.outcome.winner] || 'Invitado'} vence · ${outcomeText(entry.outcome).split(' · ')[1]}`
-                  : outcomeText(entry.outcome)}
+                  ? t`${playerName(entry.participants[entry.outcome.winner] || 'Invitado')} vence · ${gameText(outcomeText(entry.outcome)).split(' · ')[1]}`
+                  : gameText(outcomeText(entry.outcome))}
               </strong>
               <small>
-                {entry.participants.join(' vs. ')} · {entry.plies} órdenes ·{' '}
+                {entry.participants.map(playerName).join(' vs. ')} · {entry.plies} {t('órdenes ·')}{' '}
                 {formatDuration(entry.durationSeconds)}
               </small>
-              <small>{entry.record ? 'Ver repetición' : 'Repetición no disponible'}</small>
+              <small>{entry.record ? t('Ver repetición') : t('Repetición no disponible')}</small>
             </button>
           ))
         ) : (
           <div className="empty-state">
-            <strong>Aún no hay resultados</strong>
-            <p>Termina una partida libre para inaugurar el archivo.</p>
+            <strong>{t('Aún no hay resultados')}</strong>
+            <p>{t('Termina una partida libre para inaugurar el archivo.')}</p>
             <Button
               variant="primary"
               onClick={() => {
@@ -609,7 +628,7 @@ function HistoryDialog() {
                 commands.setHomeView('new');
               }}
             >
-              Nueva partida
+              {t('Nueva partida')}
             </Button>
           </div>
         )}
@@ -635,39 +654,46 @@ function OutcomeDialog() {
       <div className={`outcome-seal ${winnerClass}`}>
         <i />
       </div>
-      <span className="eyebrow">BATALLA CONCLUIDA</span>
+      <span className="eyebrow">{t('BATALLA CONCLUIDA')}</span>
       <h2>
         {state.outcome.type === 'win'
-          ? (snapshot.matchConfig?.participants[state.outcome.winner].name || 'Invitado') + ' vence'
-          : outcomeText(state.outcome)}
+          ? playerName(
+              snapshot.matchConfig?.participants[state.outcome.winner].name || 'Invitado',
+            ) + t(' vence')
+          : gameText(outcomeText(state.outcome))}
       </h2>
-      {state.outcome.type === 'win' && <p>{outcomeText(state.outcome).split(' · ')[1]}</p>}
+      {state.outcome.type === 'win' && (
+        <p>{gameText(outcomeText(state.outcome)).split(' · ')[1]}</p>
+      )}
       <button
         type="button"
         className="history-card battle-record"
         data-analyze
         disabled={!matchRecord}
         onClick={() => commands.openReplay()}
-        aria-label="Ver repetición de esta partida"
+        aria-label={t('Ver repetición de esta partida')}
       >
         <span className="battle-record-stats">
           <span>
-            <strong>{Math.ceil((state.ply + (state.passedTurnCount ?? 0)) / 2)}</strong> turnos
+            <strong>{Math.ceil((state.ply + (state.passedTurnCount ?? 0)) / 2)}</strong>{' '}
+            {t('turnos')}
           </span>
           <span>
-            <strong>{formatDuration(duration)}</strong> duración
+            <strong>{formatDuration(duration)}</strong> {t('duración')}
           </span>
           <span>
-            <strong>{statistics?.captures[0] ?? 0}</strong> unidades eliminadas por{' '}
+            <strong>{statistics?.captures[0] ?? 0}</strong> {t('unidades eliminadas por')}{' '}
             {matchRecord?.config.participants[0].name ?? snapshot.profile.name}
           </span>
           <span>
-            <strong>{statistics?.captures[1] ?? 0}</strong> unidades eliminadas por{' '}
-            {matchRecord?.config.participants[1].name ??
-              (snapshot.gameMode === 'machine' ? 'Hexfortia' : 'Invitado')}
+            <strong>{statistics?.captures[1] ?? 0}</strong> {t('unidades eliminadas por')}{' '}
+            {playerName(
+              matchRecord?.config.participants[1].name ??
+                (snapshot.gameMode === 'machine' ? 'Hexfortia' : t('Invitado')),
+            )}
           </span>
         </span>
-        <small>Ver repetición →</small>
+        <small>{t('Ver repetición →')}</small>
       </button>
       <BattleProgressionPanel
         key={matchRecord?.createdAt}
@@ -684,7 +710,7 @@ function OutcomeDialog() {
       {snapshot.isLocalMatch && snapshot.canUndo && (
         <div className="inline-actions">
           <button type="button" className="text-button" data-undo-match onClick={commands.undo}>
-            Deshacer última orden
+            {t('Deshacer última orden')}
           </button>
         </div>
       )}
@@ -699,7 +725,7 @@ function OutcomeDialog() {
             commands.resetGame();
           }}
         >
-          Revancha
+          {t('Revancha')}
         </Button>
         <Button
           type="button"
@@ -710,7 +736,7 @@ function OutcomeDialog() {
             commands.showHome();
           }}
         >
-          Volver al menú
+          {t('Volver al menú')}
         </Button>
       </div>
     </>
@@ -727,41 +753,43 @@ function ScenarioBriefingDialog({ scenario }: { scenario: ScenarioDefinition }) 
       <div
         className="scenario-briefing-content flex min-h-0 flex-col gap-7 overflow-y-auto overscroll-contain p-6 sm:p-8"
         role="region"
-        aria-label="Instrucciones del ejercicio"
+        aria-label={t('Instrucciones del ejercicio')}
         tabIndex={0}
       >
         <div className="flex flex-col gap-3">
-          <span className="eyebrow">INSTRUCCIÓN TÁCTICA</span>
+          <span className="eyebrow">{t('INSTRUCCIÓN TÁCTICA')}</span>
           <h2 className="m-0 font-heading text-2xl leading-tight font-semibold text-balance sm:text-3xl">
-            {scenario.title}
+            {t(scenario.title)}
           </h2>
         </div>
 
-        <section aria-label="Objetivo del ejercicio" className="flex flex-col gap-4">
+        <section aria-label={t('Objetivo del ejercicio')} className="flex flex-col gap-4">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-            <h3 className="m-0 text-sm font-semibold text-accent">Objetivo</h3>
+            <h3 className="m-0 text-sm font-semibold text-accent">{t('Objetivo')}</h3>
             <span className="text-sm text-muted">
-              {scenario.maxPlies ? `Límite: ${scenario.maxPlies} órdenes` : 'Sin límite estricto'}
+              {scenario.maxPlies
+                ? t`Límite: ${scenario.maxPlies} órdenes`
+                : t('Sin límite estricto')}
             </span>
           </div>
-          <p className="m-0 text-lg leading-relaxed font-medium text-ink">{scenario.summary}</p>
+          <p className="m-0 text-lg leading-relaxed font-medium text-ink">{t(scenario.summary)}</p>
           <p className="m-0 text-base leading-relaxed text-muted">
-            {scenarioLessonAt(scenario, 0)}
+            {gameText(scenarioLessonAt(scenario, 0))}
           </p>
         </section>
 
         <section
-          aria-label="Pistas opcionales"
+          aria-label={t('Pistas opcionales')}
           className="flex flex-col items-start gap-4 border-0 border-t border-solid border-line pt-6"
         >
           <div className="flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-            <h3 className="m-0 text-base font-semibold text-ink">Pistas opcionales</h3>
+            <h3 className="m-0 text-base font-semibold text-ink">{t('Pistas opcionales')}</h3>
             <span className="text-sm text-muted">
-              {hints.length} de {scenario.hints.length} reveladas
+              {hints.length} {t('de')} {scenario.hints.length} {t('reveladas')}
             </span>
           </div>
           <p className="m-0 text-sm leading-relaxed text-muted">
-            Intenta leer la posición primero. Si te atascas, revela las pistas de una en una.
+            {t('Intenta leer la posición primero. Si te atascas, revela las pistas de una en una.')}
           </p>
           <div
             id={hintsId}
@@ -790,27 +818,28 @@ function ScenarioBriefingDialog({ scenario }: { scenario: ScenarioDefinition }) 
             onClick={() => commands.revealHint(scenario)}
           >
             {allHintsRevealed
-              ? 'Todas las pistas reveladas'
+              ? t('Todas las pistas reveladas')
               : hints.length
-                ? 'Revelar otra pista'
-                : 'Revelar primera pista'}
+                ? t('Revelar otra pista')
+                : t('Revelar primera pista')}
           </Button>
         </section>
 
         <p className="m-0 text-sm leading-relaxed text-muted">
-          El objetivo y la etapa vigente seguirán visibles sobre el tablero. Una orden alternativa
-          ya no reinicia la misión.
+          {t(
+            'El objetivo y la etapa vigente seguirán visibles sobre el tablero. Una orden alternativa ya no reinicia la misión.',
+          )}
         </p>
       </div>
       <footer className="scenario-briefing-actions flex shrink-0 flex-wrap items-center justify-between gap-3 border-0 border-t border-solid border-line bg-panel px-6 py-5 sm:px-8">
-        <ScenarioMenuButton>Volver al inicio</ScenarioMenuButton>
+        <ScenarioMenuButton>{t('Volver al inicio')}</ScenarioMenuButton>
         <Button
           variant="primary"
           className="flex-1 sm:flex-none"
           data-dialog-close
           onClick={commands.closeDialog}
         >
-          Empezar ejercicio
+          {t('Empezar ejercicio')}
         </Button>
       </footer>
     </div>
@@ -827,14 +856,14 @@ function ScenarioSuccessDialog({ scenario }: { scenario: ScenarioDefinition }) {
       <div className="dialog-icon">
         {record?.medal === 'gold' ? '◆' : record?.medal === 'silver' ? '◇' : '✓'}
       </div>
-      <span className="eyebrow">OBJETIVO COMPLETADO</span>
-      <h2>{scenario.title}</h2>
-      <p>{scenario.successText}</p>
+      <span className="eyebrow">{t('OBJETIVO COMPLETADO')}</span>
+      <h2>{t(scenario.title)}</h2>
+      <p>{t(scenario.successText)}</p>
       <div className="scenario-progress">
         <strong>{academyMedalLabel(record?.medal ?? null)}</strong>
         <span>
-          {record?.bestPlies ?? snapshot.state.ply} órdenes · {snapshot.scenarioHintsRevealed}{' '}
-          pistas usadas
+          {record?.bestPlies ?? snapshot.state.ply} {t('órdenes ·')}{' '}
+          {snapshot.scenarioHintsRevealed} {t('pistas usadas')}
         </span>
       </div>
       <div className="dialog-actions">
@@ -844,9 +873,9 @@ function ScenarioSuccessDialog({ scenario }: { scenario: ScenarioDefinition }) {
           data-retry-scenario
           onClick={() => commands.startScenario(scenario)}
         >
-          Repetir
+          {t('Repetir')}
         </Button>
-        <ScenarioMenuButton primary>Volver al inicio</ScenarioMenuButton>
+        <ScenarioMenuButton primary>{t('Volver al inicio')}</ScenarioMenuButton>
       </div>
     </>
   );
@@ -863,11 +892,11 @@ function ScenarioRetryDialog({
   const hints = revealedScenarioHints(scenario, Math.max(1, snapshot.scenarioHintsRevealed));
   return (
     <>
-      <span className="eyebrow">REVISIÓN DEL EJERCICIO</span>
-      <h2>La secuencia ha terminado</h2>
-      <p>{feedback}</p>
+      <span className="eyebrow">{t('REVISIÓN DEL EJERCICIO')}</span>
+      <h2>{t('La secuencia ha terminado')}</h2>
+      <p>{gameText(feedback)}</p>
       <p className="dialog-note">
-        <strong>Objetivo:</strong> {scenario.summary}
+        <strong>{t('Objetivo:')}</strong> {t(scenario.summary)}
       </p>
       <ol className="scenario-steps">
         {hints.map((hint, index) => (
@@ -875,14 +904,14 @@ function ScenarioRetryDialog({
         ))}
       </ol>
       <div className="dialog-actions">
-        <ScenarioMenuButton>Volver al inicio</ScenarioMenuButton>
+        <ScenarioMenuButton>{t('Volver al inicio')}</ScenarioMenuButton>
         <Button
           type="button"
           variant="primary"
           data-retry-scenario
           onClick={() => commands.startScenario(scenario)}
         >
-          Reintentar
+          {t('Reintentar')}
         </Button>
       </div>
     </>
@@ -911,12 +940,12 @@ function ScenarioMenuButton({
 
 function academyMedalLabel(medal: AcademyRecord['medal']): string {
   return medal === 'gold'
-    ? 'Medalla de oro · sin pistas y ruta directa'
+    ? t('Medalla de oro · sin pistas y ruta directa')
     : medal === 'silver'
-      ? 'Medalla de plata · una pista'
+      ? t('Medalla de plata · una pista')
       : medal === 'bronze'
-        ? 'Medalla de bronce · objetivo cumplido'
-        : 'Objetivo cumplido';
+        ? t('Medalla de bronce · objetivo cumplido')
+        : t('Objetivo cumplido');
 }
 
 function formatDuration(seconds: number): string {

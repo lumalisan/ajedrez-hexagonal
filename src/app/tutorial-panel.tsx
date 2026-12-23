@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useLayoutEffect, useRef } from 'react';
 import { TUTORIAL_STEPS } from '../tutorial';
 import { useGame } from './game-context';
@@ -17,35 +18,44 @@ export function TutorialPanel() {
     <aside
       id="tutorial-panel"
       className="tutorial-panel"
-      aria-label="Instrucciones del tutorial"
+      aria-label={t('Instrucciones del tutorial')}
       data-tutorial-step={step.id}
     >
       <div className="tutorial-titlebar">
         <span>Tutorial</span>
         <span className="tutorial-progress">
-          {completed ? 'Completado' : step.section === 0 ? 'Inicio' : `${step.section} de 14`}
+          {completed
+            ? t('Completado')
+            : step.section === 0
+              ? t('Inicio')
+              : t`${step.section} de 14`}
         </span>
       </div>
       <div className="tutorial-content" ref={contentRef} tabIndex={0}>
         <h1 id="tutorial-heading" aria-live="polite" aria-atomic="true">
-          {completed ? '¡Tutorial completado!' : step.title}
+          {completed ? t('¡Tutorial completado!') : t(step.title)}
         </h1>
         {completed ? (
           <>
-            <p>¡Enhorabuena! Has destruido la fortaleza enemiga y completado la práctica libre.</p>
             <p>
-              Ya conoces todas las unidades y sus posibilidades en combate. Ahora estás preparado
-              para enfrentarte a tu primer rival.
+              {t(
+                '¡Enhorabuena! Has destruido la fortaleza enemiga y completado la práctica libre.',
+              )}
             </p>
-            <p>¡Buena suerte y que comience la batalla!</p>
+            <p>
+              {t(
+                'Ya conoces todas las unidades y sus posibilidades en combate. Ahora estás preparado para enfrentarte a tu primer rival.',
+              )}
+            </p>
+            <p>{t('¡Buena suerte y que comience la batalla!')}</p>
           </>
         ) : (
           <>
             {step.paragraphs.map((paragraph, index) => (
-              <p key={`${step.id}-${index}`}>{paragraph}</p>
+              <p key={`${step.id}-${index}`}>{t(paragraph)}</p>
             ))}
             <p className="tutorial-instruction" aria-live="polite" aria-atomic="true">
-              {step.instruction}
+              {t(step.instruction)}
             </p>
           </>
         )}
@@ -54,15 +64,15 @@ export function TutorialPanel() {
         {completed ? (
           <div className="tutorial-navigation">
             <button type="button" className="secondary-button" onClick={commands.startTutorial}>
-              Repetir tutorial
+              {t('Repetir tutorial')}
             </button>
             <button type="button" className="confirm-button" onClick={commands.exitTutorial}>
-              Volver al menú
+              {t('Volver al menú')}
             </button>
           </div>
         ) : (
           <>
-            <nav className="tutorial-navigation" aria-label="Navegación del tutorial">
+            <nav className="tutorial-navigation" aria-label={t('Navegación del tutorial')}>
               <button
                 id="tutorial-previous"
                 type="button"
@@ -70,7 +80,7 @@ export function TutorialPanel() {
                 disabled={tutorial.stepIndex === 0 || snapshot.animating}
                 onClick={() => commands.navigateTutorial(-1)}
               >
-                Anterior
+                {t('Anterior')}
               </button>
               <button
                 id="tutorial-next"
@@ -79,7 +89,7 @@ export function TutorialPanel() {
                 disabled={tutorial.stepIndex === TUTORIAL_STEPS.length - 1 || snapshot.animating}
                 onClick={() => commands.navigateTutorial(1)}
               >
-                Siguiente
+                {t('Siguiente')}
               </button>
             </nav>
           </>

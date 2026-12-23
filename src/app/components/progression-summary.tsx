@@ -1,3 +1,4 @@
+import { locale, t } from '../../i18n';
 import { levelProgress, type PlayerProgression } from '../../progression';
 
 export function ProgressionSummary({
@@ -13,27 +14,30 @@ export function ProgressionSummary({
     <div className="progression-summary">
       <div>
         <strong>
-          Nivel {progress.level} – {progress.category}
+          {t('Nivel')} {progress.level} – {t(progress.category)}
         </strong>
       </div>
-      <span>{data.xp.toLocaleString('es-ES')} XP acumulados</span>
+      <span>
+        {data.xp.toLocaleString(locale())} {t('XP acumulados')}
+      </span>
       {progress.required ? (
         <>
           <progress
             value={progress.current}
             max={progress.required}
-            aria-label="Experiencia para el siguiente nivel"
+            aria-label={t('Experiencia para el siguiente nivel')}
           />
           <small>
-            {progress.current} / {progress.required} XP para el nivel {progress.level + 1}
+            {progress.current} / {progress.required} {t('XP para el nivel')} {progress.level + 1}
           </small>
         </>
       ) : (
-        <small>Nivel máximo alcanzado</small>
+        <small>{t('Nivel máximo alcanzado')}</small>
       )}
       {showActivity && (
         <small>
-          Racha de actividad: {data.activity.streak} días · Mejor: {data.activity.best}
+          {t('Racha de actividad:')} {data.activity.streak} {t('días · Mejor:')}{' '}
+          {data.activity.best}
         </small>
       )}
     </div>

@@ -34,6 +34,7 @@ try {
 
   for (const profile of profiles) {
     const context = await browser.newContext({
+      locale: 'es-ES',
       viewport: profile.viewport,
       isMobile: profile.isMobile,
       hasTouch: profile.isMobile,

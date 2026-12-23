@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import {
   useLayoutEffect,
   useRef,
@@ -106,7 +107,7 @@ export function FloatingPanelWindow({
         ref={panelRef}
         className={`${config.panel} floating-panel`}
         id={config.panel}
-        aria-label={config.label}
+        aria-label={t(config.label)}
         hidden
         onPointerDownCapture={() => controllerRef.current?.bringToFront()}
         onFocusCapture={(event) => {
@@ -121,18 +122,22 @@ export function FloatingPanelWindow({
           id={config.titlebar}
           role="group"
           tabIndex={0}
-          aria-label={`${config.label}. Arrastra para mover o usa las teclas de flecha.`}
+          aria-label={t`${t(config.label)}. Arrastra para mover o usa las teclas de flecha.`}
         >
-          <span className="command-window-title">{config.label}</span>
-          <div className="command-window-controls" role="group" aria-label="Controles del panel">
+          <span className="command-window-title">{t(config.label)}</span>
+          <div
+            className="command-window-controls"
+            role="group"
+            aria-label={t('Controles del panel')}
+          >
             <button
               ref={minimizeRef}
               type="button"
               id={config.minimize}
               data-window-minimize
               disabled={controlsDisabled}
-              aria-label={`Minimizar ${config.label.toLowerCase()}`}
-              title={`Minimizar ${config.label.toLowerCase()}`}
+              aria-label={t`Minimizar ${t(config.label).toLowerCase()}`}
+              title={t`Minimizar ${t(config.label).toLowerCase()}`}
               onClick={() => controllerRef.current?.minimize()}
             >
               <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -146,8 +151,8 @@ export function FloatingPanelWindow({
               data-window-close
               data-replay-close={kind === 'replay' ? '' : undefined}
               disabled={controlsDisabled}
-              aria-label={`Cerrar ${config.label.toLowerCase()}`}
-              title={`Cerrar ${config.label.toLowerCase()}`}
+              aria-label={t`Cerrar ${t(config.label).toLowerCase()}`}
+              title={t`Cerrar ${t(config.label).toLowerCase()}`}
               onClick={() => controllerRef.current?.close()}
             >
               <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -163,16 +168,16 @@ export function FloatingPanelWindow({
         type="button"
         className={`command-panel-restore ${kind}-restore`}
         id={config.restore}
-        aria-label={`Restaurar ${config.label.toLowerCase()}`}
-        title={`Restaurar ${config.label.toLowerCase()}`}
+        aria-label={t`Restaurar ${t(config.label).toLowerCase()}`}
+        title={t`Restaurar ${t(config.label).toLowerCase()}`}
         hidden
         onClick={() => controllerRef.current?.restore()}
       >
         <svg viewBox="0 0 20 20" aria-hidden="true">
           <path d="M3 5h14v11H3Zm0 3h14M5 3h14v11" />
         </svg>
-        <span>{config.label}</span>
-        <span className="command-restore-label">Restaurar</span>
+        <span>{t(config.label)}</span>
+        <span className="command-restore-label">{t('Restaurar')}</span>
       </button>
     </>
   );

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useRef } from 'react';
 import { isOnBoard, stepHex } from '../hex';
 import { BoardRenderer } from '../renderer';
@@ -153,7 +154,7 @@ export function BoardCanvas() {
         if (shortcut === 'c') {
           event.preventDefault();
           renderer.resetView();
-          commands.announce('Tablero centrado.');
+          commands.announce(t('Tablero centrado.'));
           return;
         }
         if (shortcut === 'u') {
@@ -214,7 +215,7 @@ export function BoardCanvas() {
         id="game-canvas"
         tabIndex={0}
         role="grid"
-        aria-label="Tablero hexagonal interactivo"
+        aria-label={t('Tablero hexagonal interactivo')}
         aria-rowcount={11}
         aria-colcount={11}
         aria-owns="sr-board"

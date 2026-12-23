@@ -1,3 +1,4 @@
+import { locale, t } from '../../i18n';
 import { DialogClose } from '../components/dialog-close';
 import { Button } from '../components/ui/button';
 import { plainTabClassName } from '../components/ui/tabs';
@@ -23,11 +24,12 @@ const FILTERS = [
   { id: 'unlocked', label: 'Desbloqueados' },
 ] as const;
 
-const dateFormat = new Intl.DateTimeFormat('es-ES', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-});
+const dateFormat = (language: string) =>
+  new Intl.DateTimeFormat(language, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
 
 export function AchievementsDialog() {
   const { snapshot, commands } = useGame();
@@ -61,15 +63,18 @@ export function AchievementsDialog() {
   );
 
   return (
-    <section className="achievements-shell achievements-browser" aria-label="Colección de logros">
+    <section
+      className="achievements-shell achievements-browser"
+      aria-label={t('Colección de logros')}
+    >
       <aside className="achievements-sidebar">
         <header className="achievements-heading">
-          <h2>Logros</h2>
+          <h2>{t('Logros')}</h2>
         </header>
-        <nav aria-label="Niveles de logros" className="achievement-levels">
+        <nav aria-label={t('Niveles de logros')} className="achievement-levels">
           {TIERS.map((entry, index) => {
             const locked = index > tier;
-            const hint = `Llega al nivel ${entry.level} para desbloquear este nivel`;
+            const hint = t`Llega al nivel ${entry.level} para desbloquear este nivel`;
             return (
               <div key={entry.name} className="achievement-level">
                 <button
@@ -86,7 +91,9 @@ export function AchievementsDialog() {
                     }
                   }}
                 >
-                  <span>Nivel {entry.name}</span>
+                  <span>
+                    {t('Nivel')} {t(entry.name)}
+                  </span>
                   {locked && (
                     <svg viewBox="0 0 16 16" aria-hidden="true">
                       <path d="M4 7V5a4 4 0 0 1 8 0v2M3 7h10v7H3zM8 10v1" />
@@ -120,31 +127,31 @@ export function AchievementsDialog() {
             <strong>{snapshot.profile.name}</strong>
           </button>
           <ProgressionSummary showActivity={false} progression={snapshot.progression} />
-          <DialogClose label="Cerrar logros" />
+          <DialogClose label={t('Cerrar logros')} />
         </header>
         <div className="achievements-collection">
           <div>
             <span>
-              <strong>{unlocked}</strong> de {entries.length} logros desbloqueados
+              <strong>{unlocked}</strong> {t('de')} {entries.length} {t('logros desbloqueados')}
             </span>
             <span>{percentage}%</span>
           </div>
           <progress
             value={unlocked}
             max={entries.length}
-            aria-label="Logros desbloqueados"
+            aria-label={t('Logros desbloqueados')}
             data-achievement-summary
           />
           <p className="achievements-scope">
-            Las acciones suman al instante; las partidas y victorias, al terminar.
-            {clockRunning && <strong> El reloj de la partida sigue en marcha.</strong>}
+            {t('Las acciones suman al instante; las partidas y victorias, al terminar.')}
+            {clockRunning && <strong> {t('El reloj de la partida sigue en marcha.')}</strong>}
           </p>
         </div>
         <div className="achievements-toolbar">
           <div
             className="achievement-filters flex flex-wrap gap-1"
             role="group"
-            aria-label="Filtrar logros"
+            aria-label={t('Filtrar logros')}
           >
             {FILTERS.map((item) => (
               <button
@@ -155,19 +162,19 @@ export function AchievementsDialog() {
                 data-achievement-filter={item.id}
                 onClick={() => setFilter(item.id)}
               >
-                {item.label}
+                {t(item.label)}
               </button>
             ))}
           </div>
           <span className="achievements-result-count" role="status">
-            {`+${category.xp} XP por logro`}
+            {t`+${category.xp} XP por logro`}
           </span>
         </div>
-        <div className="achievements-list" tabIndex={0} aria-label="Lista de logros">
+        <div className="achievements-list" tabIndex={0} aria-label={t('Lista de logros')}>
           {visible.length ? (
             <section className="achievements-category" aria-labelledby="achievement-category-title">
               <h3 id="achievement-category-title" className="sr-only">
-                {category.name}
+                {t(category.name)}
               </h3>
               <ul>
                 {visible.map(({ definition, progress }) => (
@@ -186,14 +193,16 @@ export function AchievementsDialog() {
                 icon={filter === 'pending' ? 'p2-02' : 'p1-04'}
                 unlocked={filter === 'pending'}
               />
-              <h3>{filter === 'pending' ? '¡Vaya colección!' : 'Tu primera hazaña te espera'}</h3>
+              <h3>
+                {filter === 'pending' ? t('¡Vaya colección!') : t('Tu primera hazaña te espera')}
+              </h3>
               <p>
                 {filter === 'pending'
-                  ? 'Has desbloqueado todos los logros. El tablero sigue teniendo sorpresas.'
-                  : 'Completa una partida para estrenar tu palmarés.'}
+                  ? t('Has desbloqueado todos los logros. El tablero sigue teniendo sorpresas.')
+                  : t('Completa una partida para estrenar tu palmarés.')}
               </p>
               <Button type="button" variant="secondary" onClick={() => setFilter('all')}>
-                Ver todos los logros
+                {t('Ver todos los logros')}
               </Button>
             </div>
           )}
@@ -223,19 +232,19 @@ function AchievementRow({
         <AchievementIcon icon={definition.id} unlocked={progress.unlocked} />
       </div>
       <div className="achievement-description">
-        <h4>{definition.title}</h4>
+        <h4>{t(definition.title)}</h4>
         {revealHidden && (
           <small>
-            Nivel {TIERS[definition.tier].name} · +{TIERS[definition.tier].xp} XP
+            {t('Nivel')} {t(TIERS[definition.tier].name)} · +{TIERS[definition.tier].xp} XP
           </small>
         )}
-        {!secret && <p>{definition.description}</p>}
+        {!secret && <p>{t(definition.description)}</p>}
         {cumulative && !progress.unlocked && !secret && (
           <div className="achievement-progress">
             <progress
               value={progress.current}
               max={progress.target}
-              aria-label={`Progreso de ${definition.title}`}
+              aria-label={t`Progreso de ${t(definition.title)}`}
             />
             <span>
               {progress.current} / {progress.target}
@@ -248,13 +257,13 @@ function AchievementRow({
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <path d="m3 8 3 3 7-7" />
               </svg>
-              Desbloqueado
+              {t('Desbloqueado')}
               {progress.unlockedAt && (
                 <>
                   {' '}
                   ·{' '}
                   <time dateTime={progress.unlockedAt}>
-                    {dateFormat.format(new Date(progress.unlockedAt))}
+                    {dateFormat(locale()).format(new Date(progress.unlockedAt))}
                   </time>
                 </>
               )}
@@ -264,7 +273,7 @@ function AchievementRow({
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M4 7V5a4 4 0 0 1 8 0v2M3 7h10v7H3zM8 10v1" />
               </svg>
-              {secret ? 'Logro oculto' : 'Pendiente'}
+              {secret ? t('Logro oculto') : t('Pendiente')}
             </>
           )}
         </span>

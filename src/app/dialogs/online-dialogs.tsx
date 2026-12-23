@@ -1,3 +1,4 @@
+import { gameText, t } from '../../i18n';
 import { useEffect, useId, useRef, useState } from 'react';
 import { DialogClose } from '../components/dialog-close';
 import { MenuIcon } from '../components/menu-icon';
@@ -11,18 +12,20 @@ export function OnlineAvailability({ retrySearch = false }: { retrySearch?: bool
     <>
       {!snapshot.online.available && (
         <p className="mt-4 text-sm leading-relaxed text-muted">
-          El juego en línea aún no está conectado. Puedes jugar una batalla local mientras tanto.
+          {t(
+            'El juego en línea aún no está conectado. Puedes jugar una batalla local mientras tanto.',
+          )}
         </p>
       )}
       {snapshot.online.error && (
         <div role="alert" className="mt-4 text-sm leading-relaxed text-danger">
-          <p>{snapshot.online.error}</p>
+          <p>{gameText(snapshot.online.error)}</p>
           {snapshot.online.available && (
             <Button
               disabled={snapshot.online.busy}
               onClick={retrySearch ? commands.startOnlineSearch : commands.resumeOnline}
             >
-              Reintentar conexión
+              {t('Reintentar conexión')}
             </Button>
           )}
         </div>
@@ -54,16 +57,18 @@ export function OnlineWaiting({ publicSearch = false }: { publicSearch?: boolean
               alt=""
               aria-hidden="true"
             />
-            <h3 className="m-0">Esperando rival…</h3>
+            <h3 className="m-0">{t('Esperando rival…')}</h3>
           </div>
           {state.status === 'private-waiting' ? (
             <>
               <p className="m-0 text-sm text-muted">
-                Comparte este código para que se unan a tu partida privada:
+                {t('Comparte este código para que se unan a tu partida privada:')}
               </p>
               <PrivateRoomCode key={state.code} code={state.code} />
               <p className="m-0 text-xs text-muted">
-                El código caduca a los 10 minutos. La partida comienza cuando se una tu rival.
+                {t(
+                  'El código caduca a los 10 minutos. La partida comienza cuando se una tu rival.',
+                )}
               </p>
             </>
           ) : null}
@@ -71,7 +76,7 @@ export function OnlineWaiting({ publicSearch = false }: { publicSearch?: boolean
       )}
       <OnlineAvailability retrySearch={publicSearch && state.status === 'idle'} />
       <Button onClick={commands.cancelOnlineWaiting}>
-        Cancelar {state.status === 'private-waiting' ? 'partida privada' : 'búsqueda'}
+        {t('Cancelar')} {state.status === 'private-waiting' ? t('partida privada') : t('búsqueda')}
       </Button>
     </div>
   );
@@ -122,7 +127,7 @@ function PrivateRoomCode({ code }: { code: string }) {
         type="button"
         className="online-code-button relative inline-flex min-h-control min-w-60 cursor-pointer items-center justify-center rounded-xl border border-solid border-line-strong bg-transparent px-5 py-3 text-ink transition-colors hover:border-accent hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent data-[copied=true]:border-accent data-[copied=true]:bg-accent/10 data-[copied=true]:text-accent"
         data-copied={feedback.status === 'copied'}
-        aria-label={`Copiar código ${code.split('').join(' ')}`}
+        aria-label={t`Copiar código ${code.split('').join(' ')}`}
         aria-describedby={statusId}
         onClick={() => void copyCode()}
       >
@@ -159,10 +164,10 @@ function PrivateRoomCode({ code }: { code: string }) {
       >
         <span key={feedback.attempt}>
           {feedback.status === 'copied'
-            ? '¡Código copiado!'
+            ? t('¡Código copiado!')
             : feedback.status === 'error'
-              ? 'No se pudo copiar. Selecciona y copia el código.'
-              : 'Pulsa para copiar'}
+              ? t('No se pudo copiar. Selecciona y copia el código.')
+              : t('Pulsa para copiar')}
         </span>
       </span>
     </div>
@@ -174,11 +179,11 @@ export function OnlineMenuDialog() {
   const { snapshot, commands } = useGame();
   return (
     <>
-      <DialogClose label="Cerrar batalla en línea" className="dialog-corner-close" />
-      <span className="eyebrow">NUEVA PARTIDA</span>
-      <h2>Batalla en línea</h2>
-      <p className="text-sm leading-relaxed text-muted">Elige cómo quieres jugar.</p>
-      <div className="online-mode-choice" role="group" aria-label="Tipo de batalla en línea">
+      <DialogClose label={t('Cerrar batalla en línea')} className="dialog-corner-close" />
+      <span className="eyebrow">{t('NUEVA PARTIDA')}</span>
+      <h2>{t('Batalla en línea')}</h2>
+      <p className="text-sm leading-relaxed text-muted">{t('Elige cómo quieres jugar.')}</p>
+      <div className="online-mode-choice" role="group" aria-label={t('Tipo de batalla en línea')}>
         <button
           type="button"
           className="online-mode-card flex cursor-pointer flex-col items-center gap-3 rounded-xl border border-solid p-5 text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:p-7"
@@ -188,11 +193,13 @@ export function OnlineMenuDialog() {
           <span className="online-mode-symbol mb-1 flex shrink-0 items-center justify-center">
             <MenuIcon kind="match-search" />
           </span>
-          <strong className="font-heading text-xl font-semibold text-ink">Buscar partida</strong>
+          <strong className="font-heading text-xl font-semibold text-ink">
+            {t('Buscar partida')}
+          </strong>
           <small className="max-w-64 text-sm leading-relaxed text-muted">
             {account.user
-              ? 'Encuentra un rival y empieza a jugar.'
-              : 'Inicia sesión para buscar rival y competir por Elo.'}
+              ? t('Encuentra un rival y empieza a jugar.')
+              : t('Inicia sesión para buscar rival y competir por Elo.')}
           </small>
         </button>
         <button
@@ -205,10 +212,10 @@ export function OnlineMenuDialog() {
             <MenuIcon kind="private-create" />
           </span>
           <strong className="font-heading text-xl font-semibold text-ink">
-            Crear partida privada
+            {t('Crear partida privada')}
           </strong>
           <small className="max-w-64 text-sm leading-relaxed text-muted">
-            Elige las reglas y comparte el código con tu rival.
+            {t('Elige las reglas y comparte el código con tu rival.')}
           </small>
         </button>
         <button
@@ -221,10 +228,10 @@ export function OnlineMenuDialog() {
             <MenuIcon kind="private-join" />
           </span>
           <strong className="font-heading text-xl font-semibold text-ink">
-            Unirse a partida privada
+            {t('Unirse a partida privada')}
           </strong>
           <small className="max-w-64 text-sm leading-relaxed text-muted">
-            Introduce el código de seis cifras de tu rival.
+            {t('Introduce el código de seis cifras de tu rival.')}
           </small>
         </button>
       </div>
@@ -236,20 +243,20 @@ export function OnlineMenuDialog() {
             snapshot.homeView ? commands.closeDialog() : commands.openDialog({ kind: 'mode' })
           }
         >
-          Volver
+          {t('Volver')}
         </Button>
         {snapshot.online.available && (
           <Button
             variant="ghost"
             size="compact"
-            aria-label="Recuperar partida en línea"
+            aria-label={t('Recuperar partida en línea')}
             onClick={commands.resumeOnline}
             disabled={snapshot.online.busy}
           >
             <span className="online-recover-icon flex size-4" aria-hidden="true">
               <MenuIcon kind="history" />
             </span>
-            Recuperar partida
+            {t('Recuperar partida')}
           </Button>
         )}
       </div>
@@ -260,9 +267,9 @@ export function OnlineMenuDialog() {
 export function OnlineSearchDialog() {
   return (
     <>
-      <DialogClose label="Cerrar búsqueda de partida" className="dialog-corner-close" />
-      <span className="eyebrow">BATALLA EN LÍNEA</span>
-      <h2>Buscar partida</h2>
+      <DialogClose label={t('Cerrar búsqueda de partida')} className="dialog-corner-close" />
+      <span className="eyebrow">{t('BATALLA EN LÍNEA')}</span>
+      <h2>{t('Buscar partida')}</h2>
       <OnlineWaiting publicSearch />
     </>
   );

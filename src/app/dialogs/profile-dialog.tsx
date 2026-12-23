@@ -1,3 +1,4 @@
+import { gameText, locale, t } from '../../i18n';
 import type { PublicPlayerProfile } from '../../ranking-contracts';
 import { DialogCloseButton } from '../components/dialog-close';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -71,20 +72,20 @@ function ProfileSettings() {
             if (mounted.current) commands.updateProfile({ ...draft, name });
           } catch (cause) {
             if (mounted.current)
-              setError(cause instanceof Error ? cause.message : 'No se pudo guardar el nombre.');
+              setError(cause instanceof Error ? cause.message : t('No se pudo guardar el nombre.'));
           } finally {
             if (mounted.current) setBusy(false);
           }
         })();
       }}
     >
-      <p>Elige cómo quieres aparecer en Hexfortia.</p>
+      <p>{t('Elige cómo quieres aparecer en Hexfortia.')}</p>
       <div className="profile-preview">
         <ProfileAvatar profile={draft} xp={snapshot.progression.xp} />
-        <strong>{draft.name || 'Tu nombre'}</strong>
+        <strong>{draft.name || t('Tu nombre')}</strong>
       </div>
       <label className="profile-name-label" htmlFor="profile-name">
-        Nombre de usuario
+        {t('Nombre de usuario')}
       </label>
       <Input
         id="profile-name"
@@ -96,20 +97,20 @@ function ProfileSettings() {
         aria-describedby="profile-name-hint"
       />
       <small id="profile-name-hint">
-        Hasta 24 caracteres.{' '}
+        {t('Hasta 24 caracteres.')}{' '}
         {account.user
-          ? 'El perfil se guarda en tu cuenta.'
-          : 'El perfil se guarda en este navegador.'}
+          ? t('El perfil se guarda en tu cuenta.')
+          : t('El perfil se guarda en este navegador.')}
       </small>
       <fieldset>
-        <legend>Emblema</legend>
+        <legend>{t('Emblema')}</legend>
         <div className="profile-options">
           {PROFILE_EMBLEMS.map((emblem, index) => (
             <label
               key={emblem}
               title={
                 index >= unlockedOptions
-                  ? `Se desbloquea en ${TIERS[Math.floor(index / 2)].name}`
+                  ? t`Se desbloquea en ${t(TIERS[Math.floor(index / 2)].name)}`
                   : undefined
               }
             >
@@ -117,14 +118,14 @@ function ProfileSettings() {
                 disabled={index >= unlockedOptions}
                 type="radio"
                 name="profile-emblem"
-                aria-label={emblemLabels[emblem]}
+                aria-label={t(emblemLabels[emblem])}
                 value={emblem}
                 checked={draft.emblem === emblem}
                 onChange={() => setDraft({ ...draft, emblem })}
               />
               <ProfileAvatar profile={{ ...draft, emblem }} xp={snapshot.progression.xp} />
-              <span>{emblemLabels[emblem]}</span>
-              {index >= unlockedOptions && <small>{TIERS[Math.floor(index / 2)].name}</small>}
+              <span>{t(emblemLabels[emblem])}</span>
+              {index >= unlockedOptions && <small>{t(TIERS[Math.floor(index / 2)].name)}</small>}
             </label>
           ))}
         </div>
@@ -137,7 +138,7 @@ function ProfileSettings() {
               key={color}
               title={
                 index >= unlockedOptions
-                  ? `Se desbloquea en ${TIERS[Math.floor(index / 2)].name}`
+                  ? t`Se desbloquea en ${t(TIERS[Math.floor(index / 2)].name)}`
                   : undefined
               }
             >
@@ -145,26 +146,26 @@ function ProfileSettings() {
                 disabled={index >= unlockedOptions}
                 type="radio"
                 name="profile-color"
-                aria-label={colorLabels[color]}
+                aria-label={t(colorLabels[color])}
                 value={color}
                 checked={draft.color === color}
                 onChange={() => setDraft({ ...draft, color })}
               />
               <span className={`profile-swatch profile-${color}`} aria-hidden="true" />
-              <span>{colorLabels[color]}</span>
-              {index >= unlockedOptions && <small>{TIERS[Math.floor(index / 2)].name}</small>}
+              <span>{t(colorLabels[color])}</span>
+              {index >= unlockedOptions && <small>{t(TIERS[Math.floor(index / 2)].name)}</small>}
             </label>
           ))}
         </div>
       </fieldset>
       {error && (
         <p role="alert" className="text-danger">
-          {error}
+          {gameText(error)}
         </p>
       )}
       <div className="dialog-actions">
         <Button type="button" onClick={commands.closeDialog}>
-          Cancelar
+          {t('Cancelar')}
         </Button>
         <Button
           type="submit"
@@ -172,7 +173,7 @@ function ProfileSettings() {
           disabled={busy || !draft.name.trim()}
           loading={busy}
         >
-          Guardar cambios
+          {t('Guardar cambios')}
         </Button>
       </div>
     </form>
@@ -226,12 +227,12 @@ export function ProfileDialog({
   const rankedProfile = publicProfile ?? (accountId ? ownView?.data : undefined);
   const positionLabel = (position: number | null | undefined) =>
     position != null
-      ? 'Posición ' + position
+      ? t('Posición ') + position
       : !publicProfile && accountId && !ownView?.data
         ? ownView?.error
-          ? 'Posición no disponible'
-          : 'Cargando posición…'
-        : 'Sin clasificación';
+          ? t('Posición no disponible')
+          : t('Cargando posición…')
+        : t('Sin clasificación');
   const { progression, profile } = publicProfile ?? snapshot;
   return (
     <ProfileView
@@ -267,7 +268,8 @@ export function ProfileDialog({
 export function ProfileView({
   data,
   onClose,
-  positionLabel = (position) => (position == null ? 'Sin clasificación' : 'Posición ' + position),
+  positionLabel = (position) =>
+    position == null ? t('Sin clasificación') : t('Posición ') + position,
   settings,
   sidebar,
   actions,
@@ -290,13 +292,13 @@ export function ProfileView({
   return (
     <section
       className="achievements-shell achievements-browser profile-browser"
-      aria-label="Perfil de usuario"
+      aria-label={t('Perfil de usuario')}
     >
       <aside className="achievements-sidebar">
         <header className="achievements-heading">
-          <h2 id="active-dialog-title">Perfil</h2>
+          <h2 id="active-dialog-title">{t('Perfil')}</h2>
         </header>
-        <nav className="achievement-levels" aria-label="Secciones del perfil">
+        <nav className="achievement-levels" aria-label={t('Secciones del perfil')}>
           {SECTIONS.filter((item) => settings || item.id === 'profile').map((item) => (
             <div className="achievement-level" key={item.id}>
               <button
@@ -305,7 +307,7 @@ export function ProfileView({
                 aria-controls="profile-content"
                 onClick={() => setSection(item.id)}
               >
-                {settings ? item.label : 'Perfil del jugador'}
+                {settings ? t(item.label) : t('Perfil del jugador')}
               </button>
             </div>
           ))}
@@ -323,7 +325,11 @@ export function ProfileView({
             <strong>{profile.name}</strong>
           </button>
           <ProgressionSummary showActivity={false} progression={progression} />
-          <DialogCloseButton label="Cerrar perfil" onClose={onClose} autoFocus={autoFocusClose} />
+          <DialogCloseButton
+            label={t('Cerrar perfil')}
+            onClose={onClose}
+            autoFocus={autoFocusClose}
+          />
         </header>
         <div id="profile-content" className="profile-content">
           {section === 'profile' && (
@@ -331,24 +337,24 @@ export function ProfileView({
               <div className="profile-achievements">
                 <div>
                   <strong>
-                    {unlocked} de {PROGRESSION_ACHIEVEMENTS.length} logros
+                    {unlocked} {t('de')} {PROGRESSION_ACHIEVEMENTS.length} {t('logros')}
                   </strong>
                   <span>{Math.round((100 * unlocked) / PROGRESSION_ACHIEVEMENTS.length)}%</span>
                 </div>
                 <progress
                   value={unlocked}
                   max={PROGRESSION_ACHIEVEMENTS.length}
-                  aria-label="Progresión en logros"
+                  aria-label={t('Progresión en logros')}
                 />
                 <small className="profile-note">
-                  Racha de actividad: {progression.activity.streak} días · Mejor:{' '}
+                  {t('Racha de actividad:')} {progression.activity.streak} {t('días · Mejor:')}{' '}
                   {progression.activity.best}
                 </small>
               </div>
               <div
                 className="flex flex-wrap gap-1 mb-4"
                 role="tablist"
-                aria-label="Datos del perfil"
+                aria-label={t('Datos del perfil')}
               >
                 {PROFILE_TABS.map((item, index) => (
                   <button
@@ -374,7 +380,7 @@ export function ProfileView({
                       document.getElementById(`profile-tab-${PROFILE_TABS[next].id}`)?.focus();
                     }}
                   >
-                    {item.label}
+                    {t(item.label)}
                   </button>
                 ))}
               </div>
@@ -388,7 +394,7 @@ export function ProfileView({
                 <dl className="profile-ratings">
                   {MODES.filter((mode) => mode.id !== 'local').map((mode) => (
                     <div key={mode.id}>
-                      <dt>{mode.label}</dt>
+                      <dt>{t(mode.label)}</dt>
                       <dd>
                         <strong>{progression.ratings[mode.id]} Elo</strong>
                         <span>{positionLabel(data.positions?.[mode.id])}</span>
@@ -407,23 +413,23 @@ export function ProfileView({
                 <div
                   className="ranking-table-scroll"
                   role="region"
-                  aria-label="Estadísticas del jugador"
+                  aria-label={t('Estadísticas del jugador')}
                   tabIndex={0}
                 >
                   <table className="ranking-table">
-                    <caption>Estadísticas del jugador</caption>
+                    <caption>{t('Estadísticas del jugador')}</caption>
                     <thead>
                       <tr>
-                        <th scope="col">Modo</th>
+                        <th scope="col">{t('Modo')}</th>
                         {[
-                          'Partidas jugadas',
-                          'Victorias',
-                          'Tablas',
-                          'Derrotas',
-                          '% de Victorias',
+                          t('Partidas jugadas'),
+                          t('Victorias'),
+                          t('Tablas'),
+                          t('Derrotas'),
+                          t('% de Victorias'),
                         ].map((label) => (
                           <th scope="col" key={label}>
-                            {label}
+                            {t(label)}
                           </th>
                         ))}
                       </tr>
@@ -433,13 +439,13 @@ export function ProfileView({
                         const stats = data.statistics[mode.id ?? 'total'];
                         return (
                           <tr key={mode.label}>
-                            <th scope="row">{mode.label}</th>
+                            <th scope="row">{t(mode.label)}</th>
                             <td>{stats.played}</td>
                             <td>{stats.wins}</td>
                             <td>{stats.draws}</td>
                             <td>{stats.losses}</td>
                             <td>
-                              {stats.winPercentage.toLocaleString('es-ES', {
+                              {stats.winPercentage.toLocaleString(locale(), {
                                 maximumFractionDigits: 1,
                               })}
                               %
@@ -461,22 +467,22 @@ export function ProfileView({
                 <div
                   className="ranking-table-scroll"
                   role="region"
-                  aria-label="Récords del jugador"
+                  aria-label={t('Récords del jugador')}
                   tabIndex={0}
                 >
                   <table className="ranking-table">
-                    <caption>Récords del jugador</caption>
+                    <caption>{t('Récords del jugador')}</caption>
                     <thead>
                       <tr>
-                        <th scope="col">Modo</th>
+                        <th scope="col">{t('Modo')}</th>
                         {[
-                          'Mejor puntuación',
-                          'Mejor posición en la clasificación mensual',
-                          'Mejor posición en la clasificación histórica',
-                          'Mayor racha de victorias consecutivas',
+                          t('Mejor puntuación'),
+                          t('Mejor posición en la clasificación mensual'),
+                          t('Mejor posición en la clasificación histórica'),
+                          t('Mayor racha de victorias consecutivas'),
                         ].map((label) => (
                           <th scope="col" key={label}>
-                            {label}
+                            {t(label)}
                           </th>
                         ))}
                       </tr>
@@ -486,7 +492,7 @@ export function ProfileView({
                         const records = data.records[mode.id];
                         return (
                           <tr key={mode.id}>
-                            <th scope="row">{mode.label}</th>
+                            <th scope="row">{t(mode.label)}</th>
                             <td>{records.bestRating}</td>
                             <td>{positionLabel(records.monthlyPosition)}</td>
                             <td>{positionLabel(records.historicalPosition)}</td>
@@ -499,7 +505,9 @@ export function ProfileView({
                 </div>
               </div>
               {tab !== 'rating' && (
-                <p className="ranking-scroll-hint">Desliza la tabla para ver todas las columnas.</p>
+                <p className="ranking-scroll-hint">
+                  {t('Desliza la tabla para ver todas las columnas.')}
+                </p>
               )}
               {actions}
             </>
