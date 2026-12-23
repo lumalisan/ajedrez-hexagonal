@@ -1,4 +1,5 @@
 import type { Pool, PoolClient, QueryResultRow } from 'pg';
+import { OnlineError } from './online-service.js';
 import type {
   OnlineMatch,
   OnlinePlayer,
@@ -77,7 +78,9 @@ export class PostgresOnlineRepository implements OnlineRepository {
         'select hexfortia.delete_account($1::uuid) as deleted',
         [id],
       );
-      if (!result.rows[0]?.deleted) throw new Error('No se pudo cerrar una partida de la cuenta.');
+      if (result.rows[0]?.deleted === false)
+        throw new OnlineError('No se pudo cerrar una partida activa de la cuenta.', 409);
+      if (result.rows[0]?.deleted !== true) throw new Error('Respuesta de eliminación no válida.');
     });
   }
 

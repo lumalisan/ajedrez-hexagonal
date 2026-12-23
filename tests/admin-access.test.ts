@@ -13,6 +13,40 @@ const visitorId = '00000000-0000-4000-8000-000000000004';
 const origin = 'https://example.test';
 
 describe('administración privada', () => {
+  it.each([
+    ['42883', 503, 'migraciones'],
+    ['42501', 503, 'permisos'],
+    ['23503', 409, 'datos vinculados'],
+    ['57014', 503, 'ocupada'],
+    ['XX000', 503, 'registros del servidor'],
+  ] as const)(
+    'explica el fallo de eliminación %s sin revelar datos internos',
+    async (code, status, message) => {
+      const app = await createOnlineApp({
+        service: new OnlineService(new MemoryOnlineRepository()),
+        origin,
+        admin: new AdminService({} as Pool),
+        adminUserId: adminId,
+        authenticate: async () => ({ id: adminId, isAnonymous: false }),
+        async deleteManagedAccount() {
+          throw Object.assign(new Error('detalle privado'), { code });
+        },
+      });
+      try {
+        const result = await app.inject({
+          method: 'DELETE',
+          url: '/api/admin?id=' + playerId,
+          headers: { origin, authorization: 'Bearer admin' },
+        });
+        expect(result.statusCode).toBe(status);
+        expect(result.json().error).toContain(message);
+        expect(result.body).not.toContain('detalle privado');
+      } finally {
+        await app.close();
+      }
+    },
+  );
+
   it('protege datos y eliminaciones con la identidad verificada y comprueba el origen', async () => {
     const admin = new AdminService({} as Pool);
     const users = vi.spyOn(admin, 'users').mockResolvedValue({ entries: [], hasMore: false });

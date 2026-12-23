@@ -217,7 +217,34 @@ export async function createOnlineApp(options: {
     if (!isUuid(request.query.id)) throw new OnlineError('Cuenta no válida.');
     if (!options.deleteManagedAccount)
       throw new OnlineError('La eliminación no está disponible.', 503);
-    await options.deleteManagedAccount(request.query.id);
+    try {
+      await options.deleteManagedAccount(request.query.id);
+    } catch (error) {
+      if (error instanceof OnlineError) throw error;
+      const code = error instanceof Error && 'code' in error ? error.code : undefined;
+      request.log.error({ code, requestId: request.id }, 'Admin account deletion failed');
+      switch (code) {
+        case '42883':
+        case '42P01':
+          throw new OnlineError(
+            'Falta una función o tabla en Supabase. Revisa las migraciones de eliminación de cuentas.',
+            503,
+          );
+        case '42501':
+          throw new OnlineError('Revisa los permisos de eliminación en Supabase.', 503);
+        case '23503':
+          throw new OnlineError('Hay datos vinculados que impiden eliminar la cuenta.', 409);
+        case '57014':
+        case '55P03':
+        case '40P01':
+          throw new OnlineError('La base de datos está ocupada. Inténtalo de nuevo.', 503);
+        default:
+          throw new OnlineError(
+            `No se pudo confirmar la eliminación. Actualiza la lista y revisa los registros del servidor (solicitud ${request.id}).`,
+            503,
+          );
+      }
+    }
     return reply.code(204).send();
   });
   app.get('/api/visit', async (_request, reply) => {

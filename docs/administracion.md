@@ -17,6 +17,24 @@ verifica la sesión de Supabase y el UUID de esa cuenta en el servidor.
    Supabase donde se creó la cuenta correspondiente.
 5. Despliega la versión que incluye el panel y abre [Hexfortia · Administración](https://hexfortia.vercel.app/admin).
 
+## Si falla la eliminación de una cuenta
+
+En Vercel → Logs, busca la solicitud `DELETE /api/admin` a la hora del intento. Antes de
+reintentar, actualiza la lista de usuarios para comprobar si la cuenta sigue ahí.
+En Supabase → SQL Editor puedes comprobar la instalación sin tocar ninguna cuenta.
+
+```sql
+select to_regprocedure('hexfortia.delete_account(uuid)') as funcion,
+       has_function_privilege('hexfortia_server',
+         to_regprocedure('hexfortia.delete_account(uuid)'), 'EXECUTE') as puede_ejecutar;
+```
+
+Si `funcion` es nula, falta [la migración de eliminación](../supabase/migrations/202610260001_delete_account.sql).
+Si `puede_ejecutar` es falso, revisa el permiso `GRANT EXECUTE` al final de esa migración.
+Si ambos son correctos, consulta el error de PostgreSQL del intento original. El código
+`23503` indica una referencia que impide el borrado. Identifica la restricción antes de
+modificar datos. Evita ejecutar la función de borrado como prueba.
+
 ## Qué datos aparecen
 
 - Estadísticas empieza en 30 días. Compara dos períodos consecutivos de igual duración y
